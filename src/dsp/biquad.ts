@@ -8,6 +8,17 @@ export interface BiquadCoeffs {
   a2: number;
 }
 
+export const MAX_USER_PEQ_BANDS = 20;
+export const MAX_WORKLET_STAGES = 32;
+
+export interface WorkletConfigPayload {
+  type: 'config';
+  stages: BiquadCoeffs[];
+  preamp: number;
+  crossfeed: CrossfeedMode;
+  warmth: number;
+}
+
 export const PLUG_SPECS: Record<PlugMode, { label: string; short: string; vrms: number; noiseUv: number }> = {
   bal44_hi: { label: '4.4 mm 平衡 · 高增益', short: '4.4 BAL', vrms: 4.0, noiseUv: 1.5 },
   bal44_lo: { label: '4.4 mm 平衡 · 低增益参考', short: '4.4 LO', vrms: 2.8, noiseUv: 1.4 },
@@ -122,7 +133,7 @@ export function buildEffectiveBands(chain: DspChain, listeningSpl = 72): EqBand[
       enabled: true,
       type: 'LSC',
       freq: 650,
-      gain: -t * 1.15,
+      gain: +(-t * 1.15).toFixed(2),
       q: 0.42,
       label: '频谱倾斜（低频）'
     });
@@ -131,7 +142,7 @@ export function buildEffectiveBands(chain: DspChain, listeningSpl = 72): EqBand[
       enabled: true,
       type: 'HSC',
       freq: 1400,
-      gain: t * 1.15,
+      gain: +(t * 1.15).toFixed(2),
       q: 0.42,
       label: '频谱倾斜（高频）'
     });
@@ -160,7 +171,35 @@ export function buildEffectiveBands(chain: DspChain, listeningSpl = 72): EqBand[
     });
   }
 
-  return out;
+  return out.slice(0, MAX_WORKLET_STAGES);
+}
+
+export function buildWorkletConfigPayload(
+  chain: DspChain,
+  opts: { sampleRate: number; bypassed?: boolean; extraGainDb?: number; listeningSpl?: number }
+): WorkletConfigPayload {
+  const extraGainDb = opts.extraGainDb ?? 0;
+  if (opts.bypassed) {
+    return {
+      type: 'config',
+      stages: [],
+      preamp: dbToLinear(extraGainDb),
+      crossfeed: 'off',
+      warmth: 0
+    };
+  }
+  const sr = opts.sampleRate;
+  const listeningSpl = opts.listeningSpl ?? 72;
+  const effectiveBands = buildEffectiveBands(chain, listeningSpl);
+  const stages = effectiveBands.map((b) => calcBiquad(b.type, b.freq, b.gain, b.q, sr));
+  const preampDb = computeEffectivePreampDb(chain, sr, listeningSpl) + extraGainDb;
+  return {
+    type: 'config',
+    stages,
+    preamp: dbToLinear(preampDb),
+    crossfeed: chain.crossfeed,
+    warmth: chain.warmth / 100
+  };
 }
 
 export function evalBiquadMagSq(c: BiquadCoeffs, w: number): number {
@@ -325,9 +364,38 @@ export function computeSplMetrics(params: {
   };
 }
 
+function formatApoFreq(freq: number): string {
+  const rounded = Math.round(freq * 100) / 100;
+  if (Number.isInteger(rounded)) return rounded.toFixed(0);
+  return rounded.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+}
+
+function formatApoGain(gain: number): string {
+  const rounded = Math.round(gain * 100) / 100;
+  if (Math.abs(rounded * 10 - Math.round(rounded * 10)) < 1e-6) {
+    return rounded.toFixed(1);
+  }
+  return rounded.toFixed(2);
+}
+
+function formatApoQ(q: number): string {
+  const rounded = Math.round(q * 10000) / 10000;
+  if (Math.abs(rounded * 100 - Math.round(rounded * 100)) < 1e-6) {
+    return rounded.toFixed(2);
+  }
+  return rounded.toFixed(4).replace(/0+$/, '');
+}
+
 export function formatEqualizerApo(
   chain: DspChain,
-  opts: { devicePattern?: string; profileName?: string; bypassed?: boolean; extraGainDb?: number; listeningSpl?: number } = {}
+  opts: {
+    devicePattern?: string;
+    profileName?: string;
+    bypassed?: boolean;
+    extraGainDb?: number;
+    listeningSpl?: number;
+    sampleRate?: number;
+  } = {}
 ): string {
   const dev = opts.devicePattern?.trim() || 'MOONDROP Moonriver2 Ti';
   const name = opts.profileName || 'Custom Tuning';
@@ -344,7 +412,8 @@ export function formatEqualizerApo(
   }
 
   const listeningSpl = opts.listeningSpl ?? 72;
-  const preamp = computeEffectivePreampDb(chain, 96000, listeningSpl) + (opts.extraGainDb ?? 0);
+  const sr = opts.sampleRate ?? 96000;
+  const preamp = computeEffectivePreampDb(chain, sr, listeningSpl) + (opts.extraGainDb ?? 0);
   const bands = buildEffectiveBands(chain, listeningSpl);
   const lines: string[] = [
     `# ============================================================`,
@@ -357,12 +426,13 @@ export function formatEqualizerApo(
   ];
 
   bands.forEach((b, idx) => {
-    const fc = b.freq >= 1000 ? b.freq.toFixed(0) : b.freq.toFixed(1).replace(/\.0$/, '');
+    const fc = formatApoFreq(b.freq);
+    const qStr = formatApoQ(b.q);
     const comment = b.label ? ` # ${b.label}` : '';
     if (b.type === 'LP' || b.type === 'HP') {
-      lines.push(`Filter ${idx + 1}: ON ${b.type} Fc ${fc} Hz Q ${b.q.toFixed(2)}${comment}`);
+      lines.push(`Filter ${idx + 1}: ON ${b.type} Fc ${fc} Hz Q ${qStr}${comment}`);
     } else {
-      lines.push(`Filter ${idx + 1}: ON ${b.type} Fc ${fc} Hz Gain ${b.gain.toFixed(1)} dB Q ${b.q.toFixed(2)}${comment}`);
+      lines.push(`Filter ${idx + 1}: ON ${b.type} Fc ${fc} Hz Gain ${formatApoGain(b.gain)} dB Q ${qStr}${comment}`);
     }
   });
 
@@ -490,5 +560,35 @@ export function cloneChain(chain: DspChain): DspChain {
   return {
     ...chain,
     bands: chain.bands.map((b) => ({ ...b }))
+  };
+}
+
+export function validateUserBandLimit(bandCount: number): { ok: true } | { ok: false; message: string } {
+  if (bandCount > MAX_USER_PEQ_BANDS) {
+    return {
+      ok: false,
+      message: `自定义 PEQ 频段不能超过 ${MAX_USER_PEQ_BANDS} 段（当前 ${bandCount} 段），请先精简或合并频段。`
+    };
+  }
+  return { ok: true };
+}
+
+export function tryAppendUserBand(
+  chain: DspChain,
+  band: EqBand
+): { ok: true; chain: DspChain } | { ok: false; chain: DspChain; message: string } {
+  if (chain.bands.length >= MAX_USER_PEQ_BANDS) {
+    return {
+      ok: false,
+      chain,
+      message: `自定义 PEQ 频段已达 ${MAX_USER_PEQ_BANDS} 段上限，请先删除或合并现有频段后再添加。`
+    };
+  }
+  return {
+    ok: true,
+    chain: {
+      ...chain,
+      bands: [...chain.bands, band].sort((a, b) => a.freq - b.freq)
+    }
   };
 }

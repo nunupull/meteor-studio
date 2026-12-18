@@ -1,6 +1,6 @@
 {
   "name": "meteor-studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "面向 Moondrop Meteor 与 Moonriver 2:TI 的参数均衡器调音、盲测与 Equalizer APO 配置工具",
   "main": "electron/main.cjs",
   "scripts": {
@@ -8,6 +8,8 @@
     "dev:bridge": "node electron/dev-bridge.cjs",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
+    "test": "node --import ./tests/ts-loader.mjs --test tests/meteor-audit.test.ts",
+    "verify:release": "node scripts/check-release.mjs",
     "start": "electron .",
     "preview:app": "vite build && electron ."
   },

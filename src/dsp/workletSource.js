@@ -7,7 +7,7 @@
 //  - Safe built-in test signal generator (sine sweep / Paul Kellet pink noise / narrowband)
 //  - Telemetry stream (~25 Hz): RMS, peak, stereo correlation, momentary K-weighted LUFS proxy
 
-const MAX_STAGES = 20;
+const MAX_STAGES = 32;
 
 function makeBank() {
   return {

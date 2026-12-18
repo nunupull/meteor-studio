@@ -41,9 +41,14 @@ import {
   computeMatchedExtraGain,
   computeSplMetrics,
   formatEqualizerApo,
-  parseFrCurve,
-  parseParametricEq
+  tryAppendUserBand
 } from './dsp/biquad';
+import {
+  attemptSwitchRouteMode,
+  evaluateApoReadiness,
+  isApoReady,
+  parseImportedFileText
+} from './dsp/routeMode';
 import type {
   CurveDataset,
   CurvesFile,
@@ -117,6 +122,8 @@ export const App: React.FC = () => {
     status: 'Stopped'
   });
   const autoPromotedApoRef = useRef(false);
+  const routeSwitchSeqRef = useRef(0);
+  const skipNextApoEffectWriteRef = useRef(false);
 
   // Transport & playlist (preloaded with bundled CC reference tracks)
   const [tracks, setTracks] = useState<TrackItem[]>(() => [...BUILTIN_TRACKS]);
@@ -178,20 +185,21 @@ export const App: React.FC = () => {
       if (res.device.format?.sampleRate) {
         setSampleRate(res.device.format.sampleRate);
       }
-      if (res.apo.installed) {
-        const ready = Boolean(res.apo.hookedOnDevice && res.apo.included);
-        setApoSyncMsg(ready ? 'Equalizer APO 已就绪' : 'Equalizer APO 待完成绑定');
-        if (ready && !autoPromotedApoRef.current) {
-          autoPromotedApoRef.current = true;
-          setRouteMode('apo');
-        }
-      } else {
-        setApoSyncMsg('Equalizer APO 未安装');
+      const readiness = evaluateApoReadiness(res);
+      setApoSyncMsg(readiness.statusMsg);
+      if (!readiness.ready) {
+        setRouteMode((prev) => {
+          if (prev === 'apo') {
+            notify(readiness.toastMsg, 'warn');
+          }
+          return 'internal';
+        });
       }
+      return res;
     } finally {
       setScanning(false);
     }
-  }, []);
+  }, [notify]);
 
   // Load output devices (auto-select Moonriver2 Ti when first detected)
   const refreshOutputs = useCallback(async () => {
@@ -222,7 +230,10 @@ export const App: React.FC = () => {
         if (s.customMeasurements) setCustomMeasurements(s.customMeasurements);
         if (s.rig) setRig({ ...DEFAULT_RIG, ...s.rig });
         if (typeof s.loudnessMatch === 'boolean') setLoudnessMatch(s.loudnessMatch);
-        if (s.routeMode === 'internal' || s.routeMode === 'apo') setRouteMode(s.routeMode);
+        if (s.routeMode === 'internal') {
+          autoPromotedApoRef.current = true;
+          setRouteMode('internal');
+        }
         if (Array.isArray(s.discoveryHistory)) setDiscoveryHistory(s.discoveryHistory);
         if (s.personalTarget) setPersonalTarget(s.personalTarget);
         if (s.eloRatings) setEloRatings(s.eloRatings);
@@ -353,22 +364,63 @@ export const App: React.FC = () => {
         profileName: activePresetName,
         bypassed: isBypass,
         extraGainDb: extraDb,
-        listeningSpl: estSpl
+        listeningSpl: estSpl,
+        sampleRate
       });
       const res = await writeApoConfig(content);
       if (res.ok) {
         setApoSyncMsg(`APO 已同步 · ${new Date().toLocaleTimeString('zh-CN', { hour12: false })}`);
         if (!silent) notify('已将当前调音写入 Equalizer APO（meteor-studio.txt）', 'ok');
       } else {
-        setApoSyncMsg(res.message || 'APO 写入失败');
-        if (!silent) notify(res.message || '写入 Equalizer APO 失败', 'warn');
+        const errMsg = res.message || 'APO 写入失败';
+        setApoSyncMsg(errMsg);
+        setRouteMode((prev) => {
+          if (prev === 'apo') {
+            notify(`写入 Equalizer APO 失败（${errMsg}），已回退至内置试听模式。`, 'warn');
+            return 'internal';
+          }
+          if (!silent) notify(errMsg, 'warn');
+          return prev;
+        });
       }
+      return res;
     },
-    [rig.devicePattern, activePresetName, estSpl, notify]
+    [rig.devicePattern, activePresetName, estSpl, sampleRate, notify]
   );
 
+  const apoReady = isApoReady(hwScan);
+  const effectiveRouteMode: OutputRouteMode = routeMode === 'apo' && apoReady ? 'apo' : 'internal';
+
+  // Auto-promote to APO mode once after hydration if and only if APO is ready AND config write succeeds
   useEffect(() => {
-    if (routeMode === 'internal') {
+    if (!hydrated || autoPromotedApoRef.current || !apoReady || !hwScan) return;
+    autoPromotedApoRef.current = true;
+    const seq = ++routeSwitchSeqRef.current;
+    attemptSwitchRouteMode({
+      targetMode: 'apo',
+      currentScan: hwScan,
+      chain: effectiveChain,
+      devicePattern: rig.devicePattern,
+      profileName: activePresetName,
+      userBypassed: effectiveBypassed,
+      extraGainDb: abExtraGainDb,
+      listeningSpl: estSpl,
+      sampleRate,
+      writeApoConfig
+    }).then((outcome) => {
+      if (seq !== routeSwitchSeqRef.current) return;
+      if (outcome.apoSyncMsg) setApoSyncMsg(outcome.apoSyncMsg);
+      if (outcome.ok && outcome.routeMode === 'apo') {
+        skipNextApoEffectWriteRef.current = true;
+        setRouteMode('apo');
+      } else {
+        setRouteMode('internal');
+      }
+    });
+  }, [hydrated, apoReady, hwScan, effectiveChain, rig.devicePattern, activePresetName, effectiveBypassed, abExtraGainDb, estSpl, sampleRate]);
+
+  useEffect(() => {
+    if (effectiveRouteMode === 'internal') {
       audioEngine.applyChain(effectiveChain, {
         bypassed: effectiveBypassed,
         extraGainDb: abExtraGainDb,
@@ -380,45 +432,66 @@ export const App: React.FC = () => {
         syncApoNow(effectiveChain, true, 0, true);
       }
     } else {
-      // Bypass internal Worklet so built-in playback won't double-EQ
+      // Bypass internal Worklet only after APO readiness & write succeeded so built-in playback won't double-EQ
       audioEngine.applyChain(effectiveChain, { bypassed: true, extraGainDb: 0, listeningSpl: estSpl });
       wasApoActiveRef.current = true;
-      if (hwScan?.apo.installed) {
-        if (apoTimerRef.current) window.clearTimeout(apoTimerRef.current);
-        if (audition) {
-          // Instant zero-debounce write during blind-test A/B switching
+      if (skipNextApoEffectWriteRef.current) {
+        skipNextApoEffectWriteRef.current = false;
+        return;
+      }
+      if (apoTimerRef.current) window.clearTimeout(apoTimerRef.current);
+      if (audition) {
+        // Instant zero-debounce write during blind-test A/B switching
+        syncApoNow(effectiveChain, effectiveBypassed, abExtraGainDb, true);
+      } else {
+        apoTimerRef.current = window.setTimeout(() => {
           syncApoNow(effectiveChain, effectiveBypassed, abExtraGainDb, true);
-        } else {
-          apoTimerRef.current = window.setTimeout(() => {
-            syncApoNow(effectiveChain, effectiveBypassed, abExtraGainDb, true);
-          }, 40);
-        }
+        }, 40);
       }
     }
     return () => {
       if (apoTimerRef.current) window.clearTimeout(apoTimerRef.current);
     };
-  }, [routeMode, effectiveChain, effectiveBypassed, abExtraGainDb, estSpl, hwScan?.apo.installed, audition, syncApoNow]);
+  }, [effectiveRouteMode, effectiveChain, effectiveBypassed, abExtraGainDb, estSpl, hwScan?.apo.installed, audition, syncApoNow]);
 
   const handleMediaControl = useCallback(async (action: 'toggle' | 'play' | 'pause' | 'next' | 'prev') => {
     const info = await controlSystemMedia(action);
     setSystemMedia(info);
   }, []);
 
-  const handleSwitchRoute = (mode: OutputRouteMode) => {
+  const handleSwitchRoute = useCallback(async (mode: OutputRouteMode) => {
     autoPromotedApoRef.current = true;
-    setRouteMode(mode);
-    if (mode === 'apo') {
-      audioEngine.pause();
-      if (!hwScan?.apo.installed) {
-        notify('Equalizer APO 未安装，请在「设备诊断」完成安装。', 'warn');
-      } else {
-        notify('已切至全局模式（网页 / B站 / 音乐软件实时生效）', 'ok');
+    const seq = ++routeSwitchSeqRef.current;
+    const outcome = await attemptSwitchRouteMode({
+      targetMode: mode,
+      currentScan: hwScan,
+      chain: effectiveChain,
+      devicePattern: rig.devicePattern,
+      profileName: activePresetName,
+      userBypassed: effectiveBypassed,
+      extraGainDb: abExtraGainDb,
+      listeningSpl: estSpl,
+      sampleRate,
+      scanHardware,
+      writeApoConfig,
+      pauseInternalAudio: () => audioEngine.pause()
+    });
+    if (seq !== routeSwitchSeqRef.current) return;
+    if (outcome.scan && outcome.scan !== hwScan) {
+      setHwScan(outcome.scan);
+      if (outcome.scan.device.format?.sampleRate) {
+        setSampleRate(outcome.scan.device.format.sampleRate);
       }
-    } else {
-      notify('已切至内置试听模式', 'ok');
     }
-  };
+    if (outcome.apoSyncMsg) {
+      setApoSyncMsg(outcome.apoSyncMsg);
+    }
+    if (outcome.ok && outcome.routeMode === 'apo') {
+      skipNextApoEffectWriteRef.current = true;
+    }
+    setRouteMode(outcome.routeMode);
+    notify(outcome.toastMsg, outcome.toastKind);
+  }, [hwScan, effectiveChain, rig.devicePattern, activePresetName, effectiveBypassed, abExtraGainDb, estSpl, sampleRate, notify]);
 
   // Track management
   const addFiles = useCallback(
@@ -599,84 +672,38 @@ export const App: React.FC = () => {
   const handleImportText = async () => {
     const res = await openTextFile();
     if (!res.ok || !res.content) return;
-    const text = res.content;
-    const fileName = (res.name || 'Imported').replace(/\.[^.]+$/, '');
-
-    // Try JSON preset
-    if (text.trim().startsWith('{')) {
-      try {
-        const parsed = JSON.parse(text);
-        if (parsed?.chain?.bands) {
-          const p: Preset = {
-            ...parsed,
-            id: `imp_${Date.now().toString(36)}`,
-            category: 'custom',
-            name: parsed.name || fileName
-          };
-          setCustomPresets((prev) => [p, ...prev]);
-          handleLoadPreset(p, 'current');
-          return;
-        }
-      } catch {
-        // fall through
-      }
-    }
-
-    // Try Equalizer APO / AutoEq ParametricEQ.txt
-    if (/Filter\s*\d*\s*:/i.test(text)) {
-      const { preampDb, bands } = parseParametricEq(text);
-      if (bands.length > 0) {
-        const chain: DspChain = {
-          ...createFlatChain(),
-          bands,
-          preampDb: preampDb ?? -3.0,
-          autoPreamp: preampDb === null
-        };
-        const p: Preset = {
-          id: `imp_${Date.now().toString(36)}`,
-          name: fileName,
-          subtitle: `导入的 AutoEq / APO (${bands.length} 段)`,
-          category: 'custom',
-          tags: ['导入 PEQ'],
-          description: `从 ${res.name} 导入的参量均衡方案。`,
-          chain
-        };
-        setCustomPresets((prev) => [p, ...prev]);
-        handleLoadPreset(p, 'current');
-        return;
-      }
-    }
-
-    // Try Squiglink / CSV FR curve
-    const vals = parseFrCurve(text, curves.freqs);
-    if (vals) {
-      const id = `fr_${Date.now().toString(36)}`;
-      const ds: CurveDataset = {
-        id,
-        name: `${fileName}（自定义导入）`,
-        short: fileName.slice(0, 14),
-        rig: '自定义导入',
-        values: vals
-      };
-      setCustomMeasurements((prev) => ({ ...prev, [id]: ds }));
-      setRig((r) => ({ ...r, measurementId: id }));
-      notify(`已导入实测频响曲线「${fileName}」（已归一化至 1 kHz = 0 dB）`, 'ok');
+    const parsed = parseImportedFileText(res.content, res.name, curves.freqs);
+    if (!parsed.ok) {
+      notify(parsed.toastMsg, 'warn');
       return;
     }
-
-    notify('无法解析该文件：请导入 AutoEq ParametricEQ.txt、Squiglink 频响 .txt 或 Meteor Studio JSON。', 'warn');
+    if (parsed.kind === 'preset') {
+      setCustomPresets((prev) => [parsed.preset, ...prev]);
+      handleLoadPreset(parsed.preset, 'current');
+      return;
+    }
+    setCustomMeasurements((prev) => ({ ...prev, [parsed.dataset.id]: parsed.dataset }));
+    setRig((r) => ({ ...r, measurementId: parsed.dataset.id }));
+    notify(parsed.toastMsg, 'ok');
   };
 
   const handleAddNotch = (freq: number, gainDb: number, q: number) => {
     const id = `notch_${Math.round(freq)}_${Date.now().toString(36)}`;
-    const next: DspChain = {
-      ...currentChain,
-      bands: [
-        ...currentChain.bands,
-        { id, enabled: true, type: 'PK' as const, freq: Math.round(freq), gain: +gainDb.toFixed(1), q: +q.toFixed(2), label: '耳道共振陷波' }
-      ].sort((a, b) => a.freq - b.freq)
+    const band = {
+      id,
+      enabled: true,
+      type: 'PK' as const,
+      freq: Math.round(freq),
+      gain: +gainDb.toFixed(1),
+      q: +q.toFixed(2),
+      label: '耳道共振陷波'
     };
-    setCurrentChain(next);
+    const appended = tryAppendUserBand(currentChain, band);
+    if (!appended.ok) {
+      notify(appended.message, 'warn');
+      return;
+    }
+    setCurrentChain(appended.chain);
     setBypassed(false);
     notify(`已在 ${Math.round(freq)} Hz 添加陷波（${gainDb.toFixed(1)} dB, Q ${q.toFixed(1)}），可点击右上角旁路对比扫频！`, 'ok');
   };
@@ -689,7 +716,6 @@ export const App: React.FC = () => {
       ? '未连接 DAC'
       : `MOONRIVER 2:TI · ${hwFmt ? `${hwFmt.bitsPerSample}b/${(hwFmt.sampleRate / 1000).toFixed(0)}k` : 'USB'}`;
 
-  const apoReady = Boolean(hwScan?.apo.installed && hwScan?.apo.hookedOnDevice && hwScan?.apo.included);
   const currentPreamp = useMemo(() => computeEffectivePreampDb(effectiveChain, sampleRate, estSpl), [effectiveChain, sampleRate, estSpl]);
 
   return (
@@ -730,11 +756,11 @@ export const App: React.FC = () => {
             {hwPillText}
           </button>
           <button
-            className={`status-pill ${routeMode === 'apo' ? 'optic' : 'ok'}`}
-            onClick={() => handleSwitchRoute(routeMode === 'internal' ? 'apo' : 'internal')}
+            className={`status-pill ${effectiveRouteMode === 'apo' ? 'optic' : 'ok'}`}
+            onClick={() => handleSwitchRoute(effectiveRouteMode === 'internal' ? 'apo' : 'internal')}
           >
             <span className="dot" />
-            {routeMode === 'apo' ? '全系统生效' : '仅内置曲'}
+            {effectiveRouteMode === 'apo' ? '全系统生效' : '仅内置曲'}
           </button>
           {audition && (
             <span className="status-pill signal" style={{ cursor: 'default' }}>
@@ -789,13 +815,13 @@ export const App: React.FC = () => {
 
           <div className="route-switch">
             <button
-              className={`route-btn ${routeMode === 'internal' ? 'active' : ''}`}
+              className={`route-btn ${effectiveRouteMode === 'internal' ? 'active' : ''}`}
               onClick={() => handleSwitchRoute('internal')}
             >
               仅内置曲
             </button>
             <button
-              className={`route-btn ${routeMode === 'apo' ? 'active apo' : ''}`}
+              className={`route-btn ${effectiveRouteMode === 'apo' ? 'active apo' : ''}`}
               onClick={() => handleSwitchRoute('apo')}
             >
               全系统
@@ -856,6 +882,7 @@ export const App: React.FC = () => {
                 notify('已归零所有频段为原厂平直参考', 'ok');
               }}
               onGoDiscovery={() => setNav('discovery')}
+              onNotify={notify}
             />
           )}
 
@@ -865,7 +892,7 @@ export const App: React.FC = () => {
               tracks={tracks}
               currentTrackId={currentTrackId}
               systemMedia={systemMedia}
-              routeMode={routeMode}
+              routeMode={effectiveRouteMode}
               apoReady={apoReady}
               isPlaying={isPlaying}
               bypassed={bypassed}
@@ -935,7 +962,7 @@ export const App: React.FC = () => {
 
       {/* Persistent Lossless Transport Bar */}
       <TransportBar
-        routeMode={routeMode}
+        routeMode={effectiveRouteMode}
         apoReady={apoReady}
         systemMedia={systemMedia}
         tracks={tracks}

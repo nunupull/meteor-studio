@@ -13,10 +13,12 @@ import {
 } from 'lucide-react';
 import {
   CROSSFEED_SPECS,
+  MAX_USER_PEQ_BANDS,
   clamp,
   computeChainPeakDb,
   computeEffectivePreampDb,
-  computeSplMetrics
+  computeSplMetrics,
+  tryAppendUserBand
 } from '../dsp/biquad';
 import type {
   CrossfeedMode,
@@ -54,6 +56,7 @@ interface ConsoleViewProps {
   onImportFr: () => void;
   onResetFlat: () => void;
   onGoDiscovery: () => void;
+  onNotify: (msg: string, kind?: 'ok' | 'warn' | 'danger') => void;
 }
 
 const FILTER_LABELS: Record<FilterType, string> = {
@@ -86,7 +89,8 @@ export const ConsoleView: React.FC<ConsoleViewProps> = ({
   onSavePreset,
   onImportFr,
   onResetFlat,
-  onGoDiscovery
+  onGoDiscovery,
+  onNotify
 }) => {
   const [graphMode, setGraphMode] = useState<GraphMode>('overlay');
   const [showRta, setShowRta] = useState(true);
@@ -136,10 +140,14 @@ export const ConsoleView: React.FC<ConsoleViewProps> = ({
   };
 
   const addBand = (freq = 1000, gain = 0) => {
-    if (chain.bands.length >= 16) return;
     const id = `b_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`;
     const next: EqBand = { id, enabled: true, type: 'PK', freq: clamp(freq, 20, 20000), gain: clamp(gain, -12, 12), q: 1.4 };
-    onChangeChain({ ...chain, bands: [...chain.bands, next].sort((a, b) => a.freq - b.freq) });
+    const res = tryAppendUserBand(chain, next);
+    if (!res.ok) {
+      onNotify(res.message, 'warn');
+      return;
+    }
+    onChangeChain(res.chain);
     setSelectedBandId(id);
   };
 
@@ -234,8 +242,12 @@ export const ConsoleView: React.FC<ConsoleViewProps> = ({
               <button className="btn btn-sm btn-primary" onClick={onGoDiscovery}>
                 <Sparkles size={12} /> 寻音盲测
               </button>
-              <button className="btn btn-sm" onClick={() => addBand(1000, 0)} disabled={chain.bands.length >= 16}>
-                <Plus size={12} /> 频点
+              <button
+                className="btn btn-sm"
+                onClick={() => addBand(1000, 0)}
+                title={`最多可添加 ${MAX_USER_PEQ_BANDS} 段自定义 PEQ`}
+              >
+                <Plus size={12} /> 频点 ({chain.bands.length}/{MAX_USER_PEQ_BANDS})
               </button>
               <button className="btn btn-sm" onClick={onSavePreset}>
                 <Save size={12} /> 保存

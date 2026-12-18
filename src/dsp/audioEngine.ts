@@ -1,5 +1,5 @@
 import type { DspChain, GeneratorState, MeterFrame, TrackItem } from '../types/audio';
-import { buildEffectiveBands, calcBiquad, computeEffectivePreampDb, dbToLinear, linearToDb } from './biquad';
+import { buildWorkletConfigPayload, linearToDb } from './biquad';
 import workletCode from './workletSource.js?raw';
 
 export interface OutputDeviceOption {
@@ -8,7 +8,7 @@ export interface OutputDeviceOption {
   isMoonriver: boolean;
 }
 
-class MeteorAudioEngine {
+export class MeteorAudioEngine {
   private ctx: AudioContext | null = null;
   private workletNode: AudioWorkletNode | null = null;
   private audioEl: HTMLAudioElement;
@@ -56,6 +56,24 @@ class MeteorAudioEngine {
   private onAudioError: ((msg: string) => void) | null = null;
 
   constructor() {
+    if (typeof Audio === 'undefined') {
+      this.audioEl = {
+        preload: 'auto',
+        paused: true,
+        loop: false,
+        src: '',
+        currentTime: 0,
+        duration: 0,
+        readyState: 0,
+        error: null,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        load: () => {},
+        play: async () => {},
+        pause: () => {}
+      } as unknown as HTMLAudioElement;
+      return;
+    }
     this.audioEl = new Audio();
     this.audioEl.preload = 'auto';
     this.audioEl.addEventListener('timeupdate', () => {
@@ -202,27 +220,13 @@ class MeteorAudioEngine {
 
   private pushWorkletConfig(chain: DspChain, bypassed: boolean, extraGainDb: number, listeningSpl: number) {
     if (!this.workletNode || !this.ctx) return;
-    if (bypassed) {
-      this.workletNode.port.postMessage({
-        type: 'config',
-        stages: [],
-        preamp: dbToLinear(extraGainDb),
-        crossfeed: 'off',
-        warmth: 0
-      });
-      return;
-    }
-    const sr = this.ctx.sampleRate;
-    const effectiveBands = buildEffectiveBands(chain, listeningSpl);
-    const stages = effectiveBands.slice(0, 20).map((b) => calcBiquad(b.type, b.freq, b.gain, b.q, sr));
-    const preampDb = computeEffectivePreampDb(chain, sr, listeningSpl) + extraGainDb;
-    this.workletNode.port.postMessage({
-      type: 'config',
-      stages,
-      preamp: dbToLinear(preampDb),
-      crossfeed: chain.crossfeed,
-      warmth: chain.warmth / 100
+    const payload = buildWorkletConfigPayload(chain, {
+      sampleRate: this.ctx.sampleRate,
+      bypassed,
+      extraGainDb,
+      listeningSpl
     });
+    this.workletNode.port.postMessage(payload);
   }
 
   applyChain(chain: DspChain, opts: { bypassed?: boolean; extraGainDb?: number; listeningSpl?: number } = {}) {
