@@ -2,6 +2,19 @@
 
 面向水月雨流星（Moondrop Meteor）与水解贰式：钛（Moonriver 2:TI）的参数均衡器调音、听感盲测与 Equalizer APO 配置桌面工具，基于 Electron 与 Web Audio AudioWorklet 构建。
 
+<table>
+  <tr>
+    <th width="50%">调音台 · 711 实测频响、目标曲线与补偿后频响叠加对照</th>
+    <th width="50%">寻音盲测 · 自动对齐响度的分频段 A/B 听感偏好对比</th>
+  </tr>
+  <tr>
+    <td><a href="docs/images/peq-frequency-compare.png"><img src="docs/images/peq-frequency-compare.png" alt="Meteor Studio 调音台界面，叠加展示 711 原始实测频响、AutoEq 目标曲线与多段参量均衡补偿后的预计频响曲线"></a></td>
+    <td><a href="docs/images/ab-blind-test.png"><img src="docs/images/ab-blind-test.png" alt="Meteor Studio 寻音盲测界面，开启响度匹配后按频段依次进行 A/B 匿名听感偏好盲测"></a></td>
+  </tr>
+</table>
+
+上图来自应用实际运行界面。
+
 ## 为什么做这个项目
 
 在 Windows 上给高灵敏度多单元入耳式耳机做参数均衡（PEQ）调音时，常见工具链分散在几个彼此割裂的环节里：
