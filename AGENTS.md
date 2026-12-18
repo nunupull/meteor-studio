@@ -1,6 +1,6 @@
 # AGENTS.md — Meteor Studio 开发与长期维护规范
 
-本文件供后续接手维护的人类开发者与 AI 编程助手阅读。开始任何修改前，请先读完本文件、`BACKLOG.md` 与 `RELEASE.md`。
+本文件供后续接手维护的人类开发者与 AI 编程助手阅读。开始任何修改或跨代升级前，请先阅读全项目统一规范 **[docs/ENGINEERING_CONSTITUTION.md](./docs/ENGINEERING_CONSTITUTION.md)**，再阅读本文件、`docs/decisions/`、`BACKLOG.md` 与 `RELEASE.md`。
 
 ## 1. 产品定位与禁止破坏的边界
 
@@ -43,3 +43,14 @@ Meteor Studio 是面向 **水月雨流星（Moondrop Meteor）与水解贰式：
 
 - **单任务开发指令**：
   > 本轮只处理我选定的这一项。先复现问题并补回归测试，再完成最小修改，运行 `npm run typecheck`、`npm test`、`npm run build` 与 `npm run verify:release`，核对版本与 `state.json` 升级兼容性。最后给出实际验证结果、未验证风险、候选发布说明和回退办法。保留现有用户数据和无关修改。
+
+## 5. 面向新一代大模型的全面升级着手点
+
+当未来由能力更强的新一代模型接手深化本工具时，请遵循 `docs/ENGINEERING_CONSTITUTION.md` 第五节的接手协议，在严守「试听与导出 1:1 参数一致、先验 APO 再切模式、扫频 `−12 dBFS` 硬限幅与回环禁连输出」四条红线的前提下，优先从以下三个方向切入：
+
+1. **高精度声学拟合与个人耳道补偿辅助（`src/dsp/biquad.ts`、`src/components/DiscoveryView.tsx`）**：
+   - 着手点：基于用户在 4 kHz–11.5 kHz 慢扫定位出的个人耳道驻波峰位与分频段盲测偏好结果，用约束最小二乘优化生成更平滑、相位畸变更低且不触发剧烈前置衰减的窄 Q 补偿参数建议，并用离线频响曲线夹具做数值误差校验。
+2. **听感盲测统计严谨性与会话复盘（`src/components/DiscoveryView.tsx`）**：
+   - 着手点：在保持 A 计权实时响度对齐的基础上，补充 ABX 二项分布统计置信度（p-value）提示与多预设 Elo 偏好收敛稳定度指标，帮助用户区分真实可听差异与随机猜测，同时保持 `state.json` 向后兼容。
+3. **Windows 桌面一键便携分发与多采样率校验（`electron/`、`scripts/`）**：
+   - 着手点：补齐 44.1 / 48 / 96 / 192 kHz 不同系统共享采样率下高频双二阶滤波器频率预畸变（Pre-warping）的一致性对比测试，并完善免安装 Windows 便携包自动化构建与校验流程。
