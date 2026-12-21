@@ -58,17 +58,25 @@ if (process.env.GITHUB_REF_TYPE === 'tag' && process.env.GITHUB_REF_NAME) {
   );
 }
 
+const ciPath = path.join(ROOT, '.github', 'workflows', 'ci.yml');
+check(fs.existsSync(ciPath) && fs.statSync(ciPath).size > 80, 'Missing or empty .github/workflows/ci.yml');
+
 const secretPatterns = [
-  { name: 'OpenAI/DeepSeek key', re: /\bsk-[A-Za-z0-9]{20,}\b/ },
+  { name: 'OpenAI/Anthropic/DeepSeek key', re: /\b(?:sk-proj-|sk-svcacct-|sk-ant-|sk-)[A-Za-z0-9_-]{20,}\b/ },
   { name: 'Groq key', re: /\bgsk_[A-Za-z0-9]{20,}\b/ },
   { name: 'Google API key', re: /\bAIza[0-9A-Za-z_-]{35}\b/ },
-  { name: 'Local Windows user path', re: new RegExp('[A-Za-z]:\\\\Users\\\\' + 'nunup', 'i') }
+  { name: 'GitHub token', re: /\b(?:ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,})\b/ },
+  { name: 'AWS access key', re: /\bAKIA[0-9A-Z]{16}\b/ },
+  {
+    name: 'Personal OS home path',
+    re: /(?:[A-Za-z]:[\\/]Users[\\/](?!Public\b|Default\b|All Users\b|runneradmin\b|YourName\b|username\b|user\b)[A-Za-z0-9._-]+|\/Users\/(?!Shared\b|runner\b|username\b|user\b)[A-Za-z0-9._-]+)/i
+  }
 ];
 
 try {
   const tracked = execSync('git ls-files', { cwd: ROOT, encoding: 'utf8' })
     .split(/\r?\n/)
-    .filter((f) => f && /\.(ts|tsx|js|mjs|cjs|json|md|yml|yaml|html|css)$/i.test(f));
+    .filter((f) => f && f !== 'scripts/check-release.mjs' && /\.(ts|tsx|js|mjs|cjs|json|md|yml|yaml|html|css)$/i.test(f));
   for (const rel of tracked) {
     const abs = path.join(ROOT, rel);
     if (!fs.existsSync(abs)) continue;
