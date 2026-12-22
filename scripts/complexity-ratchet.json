@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "defaultMaxLines": 800,
+  "legacyCeilings": {
+    "src/App.tsx": 1054,
+    "src/components/DiscoveryView.tsx": 1093
+  }
+}
