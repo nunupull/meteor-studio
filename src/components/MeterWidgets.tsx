@@ -1,15 +1,16 @@
 import React, { useEffect, useRef } from 'react';
 import { audioEngine } from '../dsp/audioEngine';
 import { clamp } from '../dsp/biquad';
+import { createAdaptiveFrameLoop } from '../dsp/frameScheduler';
 
 export const MiniRackMeter: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stateRef = useRef({ rmsL: -70, rmsR: -70, pkL: -70, pkR: -70, corr: 1, clipHold: 0 });
 
   useEffect(() => {
-    let raf = 0;
-    const draw = () => {
+    const draw = (): boolean => {
       const c = canvasRef.current;
+      let keepAnimating = false;
       if (c) {
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         const w = c.clientWidth || 240;
@@ -24,11 +25,18 @@ export const MiniRackMeter: React.FC = () => {
           const s = stateRef.current;
           s.rmsL = m.rmsDbL > s.rmsL ? s.rmsL * 0.4 + m.rmsDbL * 0.6 : s.rmsL * 0.88 + m.rmsDbL * 0.12;
           s.rmsR = m.rmsDbR > s.rmsR ? s.rmsR * 0.4 + m.rmsDbR * 0.6 : s.rmsR * 0.88 + m.rmsDbR * 0.12;
-          s.pkL = m.peakDbL > s.pkL ? m.peakDbL : s.pkL - 0.35;
-          s.pkR = m.peakDbR > s.pkR ? m.peakDbR : s.pkR - 0.35;
+          s.pkL = m.peakDbL > s.pkL ? m.peakDbL : Math.max(-70, s.pkL - 0.35);
+          s.pkR = m.peakDbR > s.pkR ? m.peakDbR : Math.max(-70, s.pkR - 0.35);
           s.corr = s.corr * 0.88 + m.correlation * 0.12;
           if (m.clipped) s.clipHold = 60;
           else if (s.clipHold > 0) s.clipHold--;
+          keepAnimating =
+            m.activeSource !== 'idle' ||
+            s.clipHold > 0 ||
+            s.rmsL > -68.5 ||
+            s.rmsR > -68.5 ||
+            s.pkL > -69.5 ||
+            s.pkR > -69.5;
 
           ctx.save();
           ctx.scale(dpr, dpr);
@@ -108,10 +116,13 @@ export const MiniRackMeter: React.FC = () => {
           ctx.restore();
         }
       }
-      raf = requestAnimationFrame(draw);
+      return keepAnimating;
     };
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
+    const loop = createAdaptiveFrameLoop({
+      draw,
+      shouldWake: () => audioEngine.getMeterFrame().activeSource !== 'idle'
+    });
+    return () => loop.dispose();
   }, []);
 
   return <canvas ref={canvasRef} style={{ width: '100%', height: 56, display: 'block' }} />;
@@ -124,9 +135,9 @@ export const AnalogVuMeter: React.FC<{ channel: 'L' | 'R' }> = ({ channel }) => 
   const pkRef = useRef(0);
 
   useEffect(() => {
-    let raf = 0;
-    const draw = () => {
+    const draw = (): boolean => {
       const c = canvasRef.current;
+      let keepAnimating = false;
       if (c) {
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         const w = c.clientWidth || 380;
@@ -145,6 +156,7 @@ export const AnalogVuMeter: React.FC<{ channel: 'L' | 'R' }> = ({ channel }) => 
           needleRef.current += (vuDb - needleRef.current) * coeff;
           if (pkDb > -1.2) pkRef.current = 40;
           else if (pkRef.current > 0) pkRef.current--;
+          keepAnimating = m.activeSource !== 'idle' || pkRef.current > 0 || Math.abs(needleRef.current - vuDb) > 0.08;
 
           ctx.save();
           ctx.scale(dpr, dpr);
@@ -262,10 +274,13 @@ export const AnalogVuMeter: React.FC<{ channel: 'L' | 'R' }> = ({ channel }) => 
           ctx.restore();
         }
       }
-      raf = requestAnimationFrame(draw);
+      return keepAnimating;
     };
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
+    const loop = createAdaptiveFrameLoop({
+      draw,
+      shouldWake: () => audioEngine.getMeterFrame().activeSource !== 'idle'
+    });
+    return () => loop.dispose();
   }, [channel]);
 
   return <canvas ref={canvasRef} style={{ width: '100%', height: 185, display: 'block' }} />;
@@ -278,9 +293,9 @@ export const RtaSpectrumCanvas: React.FC = () => {
   const peakRef = useRef(new Float32Array(96).fill(-96));
 
   useEffect(() => {
-    let raf = 0;
-    const draw = () => {
+    const draw = (): boolean => {
       const c = canvasRef.current;
+      let keepAnimating = false;
       if (c) {
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         const w = c.clientWidth || 640;
@@ -336,7 +351,8 @@ export const RtaSpectrumCanvas: React.FC = () => {
               val = maxB;
             }
             sm[i] = val > sm[i] ? sm[i] * 0.38 + val * 0.62 : sm[i] * 0.85 + val * 0.15;
-            pk[i] = sm[i] > pk[i] ? sm[i] : pk[i] - 0.18;
+            pk[i] = sm[i] > pk[i] ? sm[i] : Math.max(-96, pk[i] - 0.18);
+            if (rta.active || sm[i] > -95.2 || pk[i] > -95.2) keepAnimating = true;
 
             const x = pad.l + (i / count) * pw;
             const norm = clamp((sm[i] + 96) / 96, 0, 1);
@@ -367,10 +383,13 @@ export const RtaSpectrumCanvas: React.FC = () => {
           ctx.restore();
         }
       }
-      raf = requestAnimationFrame(draw);
+      return keepAnimating;
     };
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
+    const loop = createAdaptiveFrameLoop({
+      draw,
+      shouldWake: () => audioEngine.getMeterFrame().activeSource !== 'idle'
+    });
+    return () => loop.dispose();
   }, []);
 
   return <canvas ref={canvasRef} style={{ width: '100%', height: 224, display: 'block', borderRadius: 6 }} />;
@@ -382,9 +401,10 @@ export const VectorscopeCanvas: React.FC = () => {
   const bufR = useRef(new Float32Array(1024));
 
   useEffect(() => {
-    let raf = 0;
-    const draw = () => {
+    let settledFrames = 0;
+    const draw = (): boolean => {
       const c = canvasRef.current;
+      let keepAnimating = false;
       if (c) {
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         const w = c.clientWidth || 260;
@@ -429,6 +449,8 @@ export const VectorscopeCanvas: React.FC = () => {
 
           const active = audioEngine.getStereoTimeDomain(bufL.current, bufR.current);
           if (active) {
+            settledFrames = 0;
+            keepAnimating = true;
             ctx.fillStyle = 'rgba(20, 23, 28, 0.72)';
             const L = bufL.current;
             const R = bufR.current;
@@ -439,15 +461,21 @@ export const VectorscopeCanvas: React.FC = () => {
               const y = cy - clamp(mid * 1.45, -1, 1) * r;
               ctx.fillRect(x, y, 1.6, 1.6);
             }
+          } else if (settledFrames < 10) {
+            settledFrames++;
+            keepAnimating = true;
           }
 
           ctx.restore();
         }
       }
-      raf = requestAnimationFrame(draw);
+      return keepAnimating;
     };
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
+    const loop = createAdaptiveFrameLoop({
+      draw,
+      shouldWake: () => audioEngine.getMeterFrame().activeSource !== 'idle'
+    });
+    return () => loop.dispose();
   }, []);
 
   return <canvas ref={canvasRef} style={{ width: '100%', height: 224, display: 'block', borderRadius: 6, background: '#fafbfc', border: '1px solid rgba(17,20,26,0.12)' }} />;

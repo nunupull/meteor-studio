@@ -21,6 +21,7 @@ import {
   parseParametricEq,
   tryAppendUserBand
 } from '../src/dsp/biquad';
+import { createAdaptiveFrameLoop } from '../src/dsp/frameScheduler';
 import { attemptSwitchRouteMode, parseImportedFileText } from '../src/dsp/routeMode';
 import type { BiquadCoeffs } from '../src/dsp/biquad';
 import type { DspChain, EqBand, HardwareScan } from '../src/types/audio';
@@ -420,4 +421,83 @@ test('Finding #10: switching to system APO mode keeps internal DSP active and re
   assert.equal(readyOutcome.internalDspBypassed, true);
   assert.equal(paused, true);
   assert.match(writtenContent, /Device: MOONDROP Moonriver2 Ti/);
+});
+
+test('Adaptive frame scheduler drops to 0 rAF when idle or hidden and wakes immediately on triggerDraw or visibility restore', () => {
+  let hidden = false;
+  let animating = true;
+  let drawCount = 0;
+  let visCb: (() => void) | null = null;
+  const queuedFrames = new Map<number, () => void>();
+  let nextId = 1;
+  const intervals = new Map<number, () => void>();
+
+  const loop = createAdaptiveFrameLoop({
+    draw: () => {
+      drawCount++;
+      return animating;
+    },
+    shouldWake: () => animating,
+    env: {
+      isHidden: () => hidden,
+      onVisibilityChange: (cb) => {
+        visCb = cb;
+        return () => {
+          visCb = null;
+        };
+      },
+      requestFrame: (cb) => {
+        const id = nextId++;
+        queuedFrames.set(id, cb);
+        return id;
+      },
+      cancelFrame: (id) => {
+        queuedFrames.delete(id);
+      },
+      setIntervalFn: (cb) => {
+        const id = nextId++;
+        intervals.set(id, cb);
+        return id;
+      },
+      clearIntervalFn: (id) => {
+        intervals.delete(id);
+      }
+    }
+  });
+
+  const flushOneFrame = () => {
+    const first = queuedFrames.entries().next().value as [number, () => void] | undefined;
+    if (!first) return false;
+    queuedFrames.delete(first[0]);
+    first[1]();
+    return true;
+  };
+
+  assert.equal(flushOneFrame(), true);
+  assert.equal(drawCount, 1);
+  assert.equal(queuedFrames.size, 1);
+
+  animating = false;
+  assert.equal(flushOneFrame(), true);
+  assert.equal(drawCount, 2);
+  assert.equal(queuedFrames.size, 0);
+  assert.equal(intervals.size, 1);
+
+  loop.triggerDraw();
+  assert.equal(queuedFrames.size, 1);
+  assert.equal(flushOneFrame(), true);
+  assert.equal(drawCount, 3);
+  assert.equal(queuedFrames.size, 0);
+
+  hidden = true;
+  visCb?.();
+  assert.equal(queuedFrames.size, 0);
+  assert.equal(intervals.size, 0);
+
+  hidden = false;
+  visCb?.();
+  assert.equal(queuedFrames.size, 1);
+  loop.dispose();
+  assert.equal(queuedFrames.size, 0);
+  assert.equal(intervals.size, 0);
 });

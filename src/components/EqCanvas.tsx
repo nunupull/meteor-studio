@@ -6,6 +6,7 @@ import {
   computeSingleBandResponseDb
 } from '../dsp/biquad';
 import { audioEngine } from '../dsp/audioEngine';
+import { createAdaptiveFrameLoop, type AdaptiveFrameLoopHandle } from '../dsp/frameScheduler';
 import type { CurveDataset, DspChain, EqBand } from '../types/audio';
 
 export type GraphMode = 'overlay' | 'delta' | 'fr';
@@ -66,6 +67,7 @@ export const EqCanvas: React.FC<EqCanvasProps> = ({
   const dragRef = useRef<{ id: string } | null>(null);
   const rtaBufRef = useRef(new Float32Array(2048));
   const smoothRtaRef = useRef(new Float32Array(120).fill(-100));
+  const loopRef = useRef<AdaptiveFrameLoopHandle | null>(null);
 
   const latestProps = useRef({
     chain, bypassed, selectedBandId, freqs, measurement, target, personalTarget,
@@ -75,6 +77,10 @@ export const EqCanvas: React.FC<EqCanvasProps> = ({
     chain, bypassed, selectedBandId, freqs, measurement, target, personalTarget,
     graphMode, showRta, showTarget, sampleRate, listeningSpl, hoverId, size
   };
+
+  useEffect(() => {
+    loopRef.current?.triggerDraw();
+  }, [chain, bypassed, selectedBandId, freqs, measurement, target, personalTarget, graphMode, showRta, showTarget, sampleRate, listeningSpl, hoverId, size]);
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -127,10 +133,9 @@ export const EqCanvas: React.FC<EqCanvasProps> = ({
   };
 
   useEffect(() => {
-    let raf = 0;
-    const render = () => {
+    const render = (): boolean => {
       const canvas = canvasRef.current;
-      if (!canvas) return;
+      if (!canvas) return false;
       const p = latestProps.current;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const { w, h } = p.size;
@@ -139,7 +144,8 @@ export const EqCanvas: React.FC<EqCanvasProps> = ({
         canvas.height = Math.round(h * dpr);
       }
       const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+      if (!ctx) return false;
+      let keepAnimating = false;
       ctx.save();
       ctx.scale(dpr, dpr);
       ctx.fillStyle = '#fafbfc';
@@ -232,6 +238,7 @@ export const EqCanvas: React.FC<EqCanvasProps> = ({
           else ctx.lineTo(x, y);
         }
         if (anyVisible) {
+          keepAnimating = true;
           ctx.lineTo(w - PAD.right, h - PAD.bottom);
           ctx.lineTo(PAD.left, h - PAD.bottom);
           ctx.closePath();
@@ -241,6 +248,7 @@ export const EqCanvas: React.FC<EqCanvasProps> = ({
           ctx.lineWidth = 1;
           ctx.stroke();
         }
+        if (rta.active) keepAnimating = true;
       }
 
       const sr = Math.max(48000, p.sampleRate);
@@ -385,10 +393,17 @@ export const EqCanvas: React.FC<EqCanvasProps> = ({
       ctx.strokeRect(PAD.left + 0.5, PAD.top + 0.5, plotW - 1, plotH - 1);
 
       ctx.restore();
-      raf = requestAnimationFrame(render);
+      return keepAnimating;
     };
-    raf = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(raf);
+    const loop = createAdaptiveFrameLoop({
+      draw: render,
+      shouldWake: () => latestProps.current.showRta && audioEngine.getMeterFrame().activeSource !== 'idle'
+    });
+    loopRef.current = loop;
+    return () => {
+      loop.dispose();
+      loopRef.current = null;
+    };
   }, []);
 
   const hitTest = (mx: number, my: number): EqBand | null => {

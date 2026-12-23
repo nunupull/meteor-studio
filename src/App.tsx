@@ -32,6 +32,7 @@ import curvesRaw from './data/curves.json';
 import { BUILTIN_PRESETS, createFlatChain } from './data/presets';
 import { BUILTIN_TRACKS } from './data/tracks';
 import { audioEngine, type OutputDeviceOption } from './dsp/audioEngine';
+import { createVisibilityAwareInterval } from './dsp/frameScheduler';
 import {
   PLUG_SPECS,
   buildEffectiveBands,
@@ -284,18 +285,17 @@ export const App: React.FC = () => {
       (errMsg) => notify(errMsg, 'danger')
     );
 
-    // Poll native Windows SMTC (Chrome, Edge, Bilibili, NetEase, QQ Music, etc.)
+    // Poll native Windows SMTC (paused automatically while window is hidden)
     let alive = true;
-    const pollMedia = async () => {
-      const info = await getSystemMedia();
-      if (alive) setSystemMedia(info);
-    };
-    pollMedia();
-    const mediaTimer = window.setInterval(pollMedia, 1200);
+    const stopMediaPoll = createVisibilityAwareInterval(() => {
+      void getSystemMedia().then((info) => {
+        if (alive) setSystemMedia(info);
+      });
+    }, 1200);
 
     return () => {
       alive = false;
-      window.clearInterval(mediaTimer);
+      stopMediaPoll();
       unsubMax();
       navigator.mediaDevices?.removeEventListener?.('devicechange', onDevChange);
       audioEngine.setPlaybackListener(null, null, null);

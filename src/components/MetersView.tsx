@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Radio, Square } from 'lucide-react';
 import { audioEngine } from '../dsp/audioEngine';
 import { PLUG_SPECS, computeWinVolDb } from '../dsp/biquad';
+import { createVisibilityAwareInterval } from '../dsp/frameScheduler';
 import type { MeterFrame, RigSettings } from '../types/audio';
 import { AnalogVuMeter, RtaSpectrumCanvas, VectorscopeCanvas } from './MeterWidgets';
 
@@ -21,10 +22,9 @@ export const MetersView: React.FC<MetersViewProps> = ({
   const [frame, setFrame] = useState<MeterFrame>(() => audioEngine.getMeterFrame());
 
   useEffect(() => {
-    const id = window.setInterval(() => {
+    return createVisibilityAwareInterval(() => {
       setFrame(audioEngine.getMeterFrame());
     }, 80);
-    return () => window.clearInterval(id);
   }, []);
 
   const spec = PLUG_SPECS[rig.plug];
