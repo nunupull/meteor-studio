@@ -111,7 +111,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
               {systemMedia.active && systemMedia.title ? systemMedia.title : '在网页或音乐软件播放即可检测'}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 1 }}>
-              <span className={`tag ${extPlaying ? 'signal' : 'optic'}`} style={{ fontSize: 10, padding: '0 6px' }}>
+              <span className={`tag ${extPlaying ? 'signal' : 'optic'}`} style={{ fontSize: 12, padding: '0 6px' }}>
                 {systemMedia.active ? systemMedia.appName : '全局监听'}
               </span>
               {systemMedia.artist && <span className="track-sub">{systemMedia.artist}</span>}
@@ -133,7 +133,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
 
         <div className="transport-right">
           <Headphones size={13} color="var(--text-primary)" style={{ flexShrink: 0 }} />
-          <span className="mono" style={{ fontSize: 11.5, fontWeight: 600, whiteSpace: 'nowrap' }}>Moonriver2 Ti</span>
+          <span className="mono" style={{ fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>Moonriver2 Ti</span>
           <span className={`tag ${apoReady ? 'ok' : 'signal'}`}>{apoReady ? 'APO' : '待安装'}</span>
           <button className="btn btn-sm" onClick={() => onSwitchRoute('internal')}>内置曲</button>
         </div>
@@ -184,7 +184,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
                       color: active ? 'var(--signal)' : 'var(--text-primary)'
                     }}
                   >
-                    <span className={`tag ${active ? 'signal' : ''}`} style={{ fontSize: 10 }}>
+                    <span className={`tag ${active ? 'signal' : ''}`} style={{ fontSize: 12 }}>
                       {t.genre || t.ext.toUpperCase()}
                     </span>
                     <span style={{ flex: 1, fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -237,7 +237,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
             </div>
             {currentTrack && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 1 }}>
-                {currentTrack.genre && <span className="tag" style={{ fontSize: 9.5, padding: '0 6px' }}>{currentTrack.genre}</span>}
+                {currentTrack.genre && <span className="tag" style={{ fontSize: 12, padding: '0 6px' }}>{currentTrack.genre}</span>}
                 <span className="track-sub">{currentTrack.artist || currentTrack.ext.toUpperCase()}</span>
               </div>
             )}
@@ -267,7 +267,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
             </button>
             <button
               className={`btn btn-sm ${loopA !== null ? 'btn-optic-soft' : 'btn-ghost'}`}
-              style={{ marginLeft: 6, height: 23, fontSize: 10.5 }}
+              style={{ marginLeft: 6, height: 24, fontSize: 12 }}
               onClick={onCycleLoop}
               disabled={!currentTrack}
               title="盲测神器：点击设 A 点，再点设 B 点循环副歌，第三次取消"
@@ -300,7 +300,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
           <Headphones size={13} color="var(--text-primary)" style={{ flexShrink: 0 }} />
           <select
             className="select"
-            style={{ width: 146, height: 26, fontSize: 11 }}
+            style={{ width: 150, height: 26, fontSize: 12 }}
             value={selectedSinkId}
             onChange={(e) => onSelectSink(e.target.value)}
             title="选择内置播放器输出设备"
@@ -325,7 +325,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
               title={`应用内音量：${Math.round(volume * 100)}%`}
             />
           </div>
-          <span className="mono" style={{ fontSize: 10.5, color: 'var(--text-muted)', width: 28, textAlign: 'right' }}>
+          <span className="mono" style={{ fontSize: 12, color: 'var(--text-muted)', width: 32, textAlign: 'right' }}>
             {Math.round(volume * 100)}%
           </span>
         </div>

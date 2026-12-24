@@ -520,7 +520,7 @@ export const DiscoveryView: React.FC<DiscoveryViewProps> = ({
         {tab !== 'sweep' && (
           <div className="eq-toolbar-group" style={{ gap: 14 }}>
             <div className="toggle-row" onClick={() => setAutoCycle((v) => !v)}>
-              <span>自动交替 A↔B</span>
+              <span>自动交替 A / B</span>
               <span className={`switch signal ${autoCycle ? 'on' : ''}`} />
             </div>
             {tab === 'dna' && useInternalAudio && (
@@ -655,9 +655,9 @@ export const DiscoveryView: React.FC<DiscoveryViewProps> = ({
                         fontWeight: 600
                       }}
                     >
-                      <span className="mono" style={{ color: 'var(--signal)', fontSize: 11 }}>{i + 1}</span>
+                      <span className="mono" style={{ color: 'var(--signal)', fontSize: 12 }}>{i + 1}</span>
                       <span>{DIMENSION_SHORT[d.id]}</span>
-                      {useInternalAudio && <span className="tag" style={{ fontSize: 10, padding: '0 6px' }}>{DIMENSION_GENRE[d.id]}</span>}
+                      {useInternalAudio && <span className="tag" style={{ fontSize: 12, padding: '0 6px' }}>{DIMENSION_GENRE[d.id]}</span>}
                     </div>
                     {i < BLIND_DIMENSIONS.length - 1 && <ArrowRight size={14} color="var(--text-muted)" />}
                   </React.Fragment>
@@ -774,7 +774,7 @@ export const DiscoveryView: React.FC<DiscoveryViewProps> = ({
                     const pct = Math.round(raw * 100);
                     return (
                       <div key={d.id} className="stat-tile-inset">
-                        <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-secondary)' }}>{DIMENSION_SHORT[d.id]}</span>
+                        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>{DIMENSION_SHORT[d.id]}</span>
                         <span className="mono" style={{ fontSize: 17, fontWeight: 700, color: raw >= 0 ? 'var(--signal)' : 'var(--optic)' }}>
                           {d.id === 'stage' ? `${pct}%` : `${pct > 0 ? '+' : ''}${pct}%`}
                         </span>
@@ -887,11 +887,11 @@ export const DiscoveryView: React.FC<DiscoveryViewProps> = ({
                 )}
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(68px, 1fr))', gap: 6 }}>
-                  <button className="btn btn-signal" style={{ fontSize: 11.5, padding: '0 6px' }} onClick={() => voteTournament(1)}>α 胜</button>
-                  <button className="btn" style={{ fontSize: 11.5, padding: '0 6px' }} onClick={() => voteTournament(0.72)}>略偏 α</button>
-                  <button className="btn" style={{ fontSize: 11.5, padding: '0 6px' }} onClick={() => voteTournament(0.5)}>平</button>
-                  <button className="btn" style={{ fontSize: 11.5, padding: '0 6px' }} onClick={() => voteTournament(0.28)}>略偏 β</button>
-                  <button className="btn btn-optic" style={{ fontSize: 11.5, padding: '0 6px' }} onClick={() => voteTournament(0)}>β 胜</button>
+                  <button className="btn btn-signal" style={{ fontSize: 12, padding: '0 6px' }} onClick={() => voteTournament(1)}>α 胜</button>
+                  <button className="btn" style={{ fontSize: 12, padding: '0 6px' }} onClick={() => voteTournament(0.72)}>略偏 α</button>
+                  <button className="btn" style={{ fontSize: 12, padding: '0 6px' }} onClick={() => voteTournament(0.5)}>平</button>
+                  <button className="btn" style={{ fontSize: 12, padding: '0 6px' }} onClick={() => voteTournament(0.28)}>略偏 β</button>
+                  <button className="btn btn-optic" style={{ fontSize: 12, padding: '0 6px' }} onClick={() => voteTournament(0)}>β 胜</button>
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -906,7 +906,7 @@ export const DiscoveryView: React.FC<DiscoveryViewProps> = ({
             )}
 
             {matchReveal && (
-              <div className="mono" style={{ fontSize: 11.5, fontWeight: 600, background: 'var(--bg-optic)', padding: '9px 12px', borderRadius: 7, border: '1px solid var(--line-med)' }}>
+              <div className="mono" style={{ fontSize: 12, fontWeight: 600, background: 'var(--bg-optic)', padding: '9px 12px', borderRadius: 7, border: '1px solid var(--line-med)' }}>
                 {matchReveal}
               </div>
             )}
@@ -1002,7 +1002,7 @@ export const DiscoveryView: React.FC<DiscoveryViewProps> = ({
                   setGenFreq(Math.round(f));
                 }}
               />
-              <div className="mono" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10.5, fontWeight: 500, color: 'var(--text-secondary)', marginTop: 8 }}>
+              <div className="mono" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 500, color: 'var(--text-secondary)', marginTop: 8 }}>
                 {[20, 60, 200, 1000, 3000, 6000, 8000, 12000, 18000].map((f) => (
                   <span key={f} style={{ cursor: 'pointer' }} onClick={() => setGenFreq(f)}>
                     {f >= 1000 ? `${f / 1000}k` : f}

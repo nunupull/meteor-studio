@@ -1,8 +1,9 @@
-# Meteor Studio
-
-面向水月雨流星（Moondrop Meteor）与水解贰式：钛（Moonriver 2:TI）的参数均衡器调音、听感盲测与 Equalizer APO 配置桌面工具，基于 Electron 与 Web Audio AudioWorklet 构建。
-
-[English](./README.en.md) · [在线 Web Audio 调音与盲测体验](https://nunupull.github.io/meteor-studio/) · [GitHub Releases](https://github.com/nunupull/meteor-studio/releases)
+<div align="center">
+  <img src="public/icon.svg" width="72" height="72" alt="">
+  <h1>Meteor Studio</h1>
+  <p>面向水月雨流星（Moondrop Meteor）与水解贰式：钛（Moonriver 2:TI）的参数均衡器调音、听感盲测与 Equalizer APO 配置桌面工具，基于 Electron 与 Web Audio AudioWorklet 构建。</p>
+  <p><a href="./README.en.md">English</a> · <a href="https://nunupull.github.io/meteor-studio/">在线 Web Audio 调音与盲测体验</a> · <a href="https://github.com/nunupull/meteor-studio/releases">GitHub Releases</a></p>
+</div>
 
 <table>
   <tr>

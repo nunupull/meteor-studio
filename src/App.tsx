@@ -22,6 +22,7 @@ import {
   windowControls,
   writeApoConfig
 } from './bridge/native';
+import { BrandLogo } from './components/BrandLogo';
 import { ConsoleView } from './components/ConsoleView';
 import { DiscoveryView, type AuditionOverride } from './components/DiscoveryView';
 import { HardwareView } from './components/HardwareView';
@@ -738,16 +739,9 @@ export const App: React.FC = () => {
       <header className="titlebar">
         <div className="titlebar-brand">
           <div className="brand-mark">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="#14171c" strokeWidth="1.8" fill="#ffffff" />
-              <line x1="6" y1="9" x2="18" y2="15" stroke="#1c58d0" strokeWidth="1.4" />
-              <line x1="7" y1="16" x2="16" y2="7" stroke="#14171c" strokeWidth="1.4" />
-              <circle cx="12" cy="12" r="2.2" fill="#cf4223" />
-            </svg>
+            <BrandLogo size={20} />
           </div>
-          <span className="brand-title">
-            METEOR<span className="brand-sep">//</span>TI
-          </span>
+          <span className="brand-title">Meteor Studio</span>
         </div>
 
         <div className="titlebar-center">
@@ -1007,15 +1001,15 @@ export const App: React.FC = () => {
               </button>
             </div>
             <div>
-              <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', marginBottom: 4 }}>方案名称</div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 4 }}>方案名称</div>
               <input className="input" style={{ width: '100%', height: 32 }} value={saveName} onChange={(e) => setSaveName(e.target.value)} autoFocus />
             </div>
             <div>
-              <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', marginBottom: 4 }}>标签（用逗号分隔）</div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 4 }}>标签（用逗号分隔）</div>
               <input className="input" style={{ width: '100%', height: 30 }} value={saveTags} onChange={(e) => setSaveTags(e.target.value)} />
             </div>
             <div>
-              <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', marginBottom: 4 }}>听感备注 / 搭配耳塞套</div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 4 }}>听感备注 / 搭配耳塞套</div>
               <textarea
                 className="input"
                 style={{ width: '100%', height: 68, padding: 8, resize: 'none' }}

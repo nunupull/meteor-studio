@@ -148,7 +148,7 @@ export const BUILTIN_PRESETS: Preset[] = [
         makeBand('smv4', 'PK', 920, 0.9, 1.4, '核心嗓音结像'),
         makeBand('smv5', 'PK', 1450, -1.8, 1.8, '柔化 Meteor 1.4k'),
         makeBand('smv6', 'PK', 2950, -2.4, 1.1, '放松耳廓锋芒'),
-        makeBand('smv7', 'PK', 7000, -2.2, 1.8, '精准丝滑抑齿音'),
+        makeBand('smv7', 'PK', 7000, -2.2, 1.8, '精准顺滑抑齿音'),
         makeBand('smv8', 'HSC', 11500, -1.2, 0.7, '保留微空气感')
       ],
       preampDb: -5.2,
@@ -192,7 +192,7 @@ export const BUILTIN_PRESETS: Preset[] = [
   },
   {
     id: 'meteor-refined',
-    name: '流星精修 · 丝滑参考',
+    name: '流星精修 · 顺滑参考',
     subtitle: 'Gentle VDSF · 保留原味微雕',
     category: 'musical',
     tags: ['推荐起手', '杂食', '久听不累'],
@@ -282,7 +282,7 @@ export const BUILTIN_PRESETS: Preset[] = [
         makeBand('iv2', 'PK', 250, -1.1, 1.1, '背景清澈'),
         makeBand('iv3', 'PK', 1350, -1.2, 2.2, '去喉音杂味'),
         makeBand('iv4', 'PK', 2800, 1.8, 1.35, '人声贴耳光泽'),
-        makeBand('iv5', 'PK', 6800, -1.4, 3.2, '丝滑抑齿音'),
+        makeBand('iv5', 'PK', 6800, -1.4, 3.2, '顺滑抑齿音'),
         makeBand('iv6', 'HSC', 12500, 1.8, 0.7, '极高频仙气')
       ],
       preampDb: -2.4,
@@ -488,7 +488,7 @@ export const BLIND_DIMENSIONS: BlindStepDef[] = [
     title: '声场结像与交叉馈送',
     subtitle: 'BS2B Crossfeed · 声像自然度',
     driverHint: '入耳式头中效应 vs 近场音箱感',
-    listenFor: '闭上眼感受乐器在脑袋里的位置：更喜欢极致左右分离的“直入感”，还是略微向眉心前方聚合的“自然音箱感”？',
+    listenFor: '闭上眼感受乐器在脑袋里的位置：更喜欢鲜明左右分离的“直入感”，还是略微向眉心前方聚合的“自然音箱感”？',
     leftLabel: '直入高分离',
     rightLabel: '近场自然声场',
     buildPair: (base, round, lean) => {

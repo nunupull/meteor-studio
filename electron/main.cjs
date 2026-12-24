@@ -18,7 +18,8 @@ function createWindow() {
     minHeight: 700,
     frame: false,
     backgroundColor: '#E3E5E9',
-    title: 'METEOR // TI — 精密音频调音台',
+    title: 'Meteor Studio — 精密声学调音与盲测台',
+    icon: path.join(__dirname, '..', 'build', process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),

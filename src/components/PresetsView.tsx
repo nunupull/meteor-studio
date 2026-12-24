@@ -144,7 +144,7 @@ export const PresetsView: React.FC<PresetsViewProps> = ({
                     <Check size={10} style={{ marginRight: 2 }} /> 当前
                   </span>
                 ) : (
-                  <span className="mono" style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-secondary)', flexShrink: 0 }}>
+                  <span className="mono" style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', flexShrink: 0 }}>
                     {pre.toFixed(1)} dB
                   </span>
                 )}

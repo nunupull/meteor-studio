@@ -285,13 +285,13 @@ export const ConsoleView: React.FC<ConsoleViewProps> = ({
                           onClick={(e) => { e.stopPropagation(); updateBand(b.id, { enabled: !b.enabled }); }}
                           title={b.enabled ? '点击禁用此频段' : '点击启用此频段'}
                         />
-                        <span className="mono" style={{ color: 'var(--text-muted)', fontSize: 10.5 }}>{i + 1}</span>
+                        <span className="mono" style={{ color: 'var(--text-muted)', fontSize: 12 }}>{i + 1}</span>
                       </div>
                     </td>
                     <td>
                       <select
                         className="select"
-                        style={{ height: 23, width: 88, fontSize: 11 }}
+                        style={{ height: 24, width: 92, fontSize: 12 }}
                         value={b.type}
                         onChange={(e) => updateBand(b.id, { type: e.target.value as FilterType })}
                       >
@@ -313,7 +313,7 @@ export const ConsoleView: React.FC<ConsoleViewProps> = ({
                     </td>
                     <td>
                       {b.type === 'LP' || b.type === 'HP' ? (
-                        <span className="mono" style={{ color: 'var(--text-secondary)', fontSize: 11 }}>—</span>
+                        <span className="mono" style={{ color: 'var(--text-secondary)', fontSize: 12 }}>—</span>
                       ) : (
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           <input
@@ -354,7 +354,7 @@ export const ConsoleView: React.FC<ConsoleViewProps> = ({
                       <input
                         type="text"
                         className="input"
-                        style={{ height: 22, width: '100%', background: 'transparent', borderColor: 'transparent', fontSize: 11, color: 'var(--text-secondary)' }}
+                        style={{ height: 24, width: '100%', background: 'transparent', borderColor: 'transparent', fontSize: 12, color: 'var(--text-secondary)' }}
                         placeholder=""
                         value={b.label || ''}
                         onChange={(e) => updateBand(b.id, { label: e.target.value })}
@@ -407,7 +407,7 @@ export const ConsoleView: React.FC<ConsoleViewProps> = ({
             <span>
               响度匹配
               {loudnessMatch && Math.abs(loudnessDeltaDb) >= 0.05 && (
-                <span className="mono" style={{ color: 'var(--optic)', marginLeft: 6, fontSize: 10.5 }}>
+                <span className="mono" style={{ color: 'var(--optic)', marginLeft: 6, fontSize: 12 }}>
                   {loudnessDeltaDb > 0 ? `+${loudnessDeltaDb.toFixed(1)}` : loudnessDeltaDb.toFixed(1)} dB
                 </span>
               )}
@@ -429,7 +429,7 @@ export const ConsoleView: React.FC<ConsoleViewProps> = ({
               </span>
               <span className="big-readout-unit">dB</span>
             </div>
-            <div style={{ textAlign: 'right', fontSize: 10.5, color: 'var(--text-secondary)' }} className="mono">
+            <div style={{ textAlign: 'right', fontSize: 12, color: 'var(--text-secondary)' }} className="mono">
               <div>+{peakDb.toFixed(1)} dB</div>
               <div>{spl.vrms.toFixed(3)} V</div>
             </div>
@@ -517,7 +517,7 @@ export const ConsoleView: React.FC<ConsoleViewProps> = ({
                 <button
                   key={cm}
                   className={`seg-btn ${chain.crossfeed === cm ? 'active-ink' : ''}`}
-                  style={{ padding: '4px 2px', fontSize: 10 }}
+                  style={{ padding: '4px 2px', fontSize: 12 }}
                   title={CROSSFEED_SPECS[cm].desc}
                   onClick={() => onChangeChain({ ...chain, crossfeed: cm })}
                 >

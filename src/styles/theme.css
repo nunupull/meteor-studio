@@ -117,25 +117,20 @@ html, body, #root {
 }
 
 .brand-mark {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  color: #1e293b;
 }
 
 .brand-title {
-  font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: -0.01em;
   color: var(--text-primary);
   white-space: nowrap;
-}
-
-.brand-sep {
-  color: var(--signal);
-  margin: 0 1px;
 }
 
 .titlebar-center {
@@ -156,7 +151,7 @@ html, body, #root {
   background: var(--bg-panel);
   border: 1px solid var(--line-med);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-primary);
   cursor: pointer;
@@ -288,7 +283,7 @@ html, body, #root {
 .nav-badge {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   padding: 1px 6px;
   border-radius: 99px;
@@ -326,7 +321,7 @@ html, body, #root {
   justify-content: space-between;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary);
   white-space: nowrap;
 }
@@ -347,7 +342,7 @@ html, body, #root {
   border: none;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   padding: 5px 4px;
   border-radius: 6px;
@@ -444,7 +439,7 @@ html, body, #root {
 .btn-sm {
   height: 26px;
   padding: 0 9px;
-  font-size: 11.5px;
+  font-size: 12px;
   border-radius: 6px;
 }
 .btn-lg {
@@ -531,7 +526,7 @@ html, body, #root {
   border: none;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   padding: 4px 10px;
   border-radius: 5px;
@@ -572,7 +567,7 @@ html, body, #root {
   border-radius: 6px;
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   padding: 0 8px;
   outline: none;
@@ -741,7 +736,7 @@ input[type='range'].slider.signal::-webkit-slider-thumb {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-secondary);
   white-space: nowrap;
@@ -795,7 +790,7 @@ input[type='range'].slider.signal::-webkit-slider-thumb {
   background: var(--bg-panel-2);
   color: var(--text-secondary);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   text-align: left;
   padding: 6px 8px;
@@ -845,7 +840,7 @@ input[type='range'].slider.signal::-webkit-slider-thumb {
   border-radius: 5px;
   color: var(--text-primary);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   padding: 0 5px;
   text-align: right;
   outline: none;
@@ -872,7 +867,7 @@ input[type='range'].slider.signal::-webkit-slider-thumb {
 }
 
 .rack-label {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-primary);
   display: flex;
@@ -900,14 +895,14 @@ input[type='range'].slider.signal::-webkit-slider-thumb {
 }
 
 .knob-title {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-secondary);
 }
 
 .knob-val {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -932,7 +927,7 @@ input[type='range'].slider.signal::-webkit-slider-thumb {
 
 .big-readout-unit {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
   margin-left: 3px;
@@ -991,7 +986,7 @@ input[type='range'].slider.signal::-webkit-slider-thumb {
 
 .track-sub {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -1037,7 +1032,7 @@ input[type='range'].slider.signal::-webkit-slider-thumb {
   align-items: center;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 
@@ -1211,7 +1206,7 @@ input[type='range'].slider.signal::-webkit-slider-thumb {
   background: #ffffff;
   box-shadow: 0 1px 0 var(--line-med);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
   display: grid;
@@ -1245,7 +1240,7 @@ input[type='range'].slider.signal::-webkit-slider-thumb {
   align-items: center;
   padding: 2px 8px;
   border-radius: 99px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   background: var(--bg-panel-2);
   color: var(--text-secondary);
@@ -1282,7 +1277,7 @@ input[type='range'].slider.signal::-webkit-slider-thumb {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-secondary);
 }
@@ -1352,7 +1347,7 @@ input[type='range'].slider.signal::-webkit-slider-thumb {
   background: var(--ink);
   color: #ffffff;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   display: grid;
   place-items: center;
@@ -1361,7 +1356,7 @@ input[type='range'].slider.signal::-webkit-slider-thumb {
 
 .code-block {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.55;
   background: var(--bg-optic);
   border: 1px solid var(--line-med);

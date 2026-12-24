@@ -154,7 +154,7 @@ export const HardwareView: React.FC<HardwareViewProps> = ({
           <div style={{ textAlign: 'center' }}>
             <div style={{ fontSize: 14, fontWeight: 700 }}>{scan?.device.model || '—'}</div>
             {scan?.device.vid && (
-              <div className="mono" style={{ fontSize: 11, fontWeight: 500, color: 'var(--text-secondary)', marginTop: 2 }}>
+              <div className="mono" style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-secondary)', marginTop: 2 }}>
                 {scan.device.vid}:{scan.device.pid} · {scan.device.driver}
               </div>
             )}
@@ -162,13 +162,13 @@ export const HardwareView: React.FC<HardwareViewProps> = ({
 
           <div style={{ width: '100%', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             <div className="stat-tile-inset">
-              <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-secondary)' }}>位深</span>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>位深</span>
               <span className="mono" style={{ fontSize: 16, fontWeight: 700, color: (scan?.device.format?.bitsPerSample ?? 0) >= 24 ? 'var(--ok)' : 'var(--signal)' }}>
                 {scan?.device.format ? `${scan.device.format.bitsPerSample}-bit` : '--'}
               </span>
             </div>
             <div className="stat-tile-inset">
-              <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-secondary)' }}>采样率</span>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>采样率</span>
               <span className="mono" style={{ fontSize: 16, fontWeight: 700 }}>
                 {scan?.device.format ? `${(scan.device.format.sampleRate / 1000).toFixed(0)} kHz` : '--'}
               </span>
@@ -270,15 +270,15 @@ export const HardwareView: React.FC<HardwareViewProps> = ({
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 3 }}>dB/Vrms</div>
+              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 3 }}>dB/Vrms</div>
               <input type="number" className="input mono" style={{ width: '100%' }} value={rig.sensitivityDbVrms} step={0.5} onChange={(e) => onUpdateRig({ sensitivityDbVrms: Number(e.target.value) || 120 })} />
             </div>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 3 }}>Ω</div>
+              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 3 }}>Ω</div>
               <input type="number" className="input mono" style={{ width: '100%' }} value={rig.impedanceOhm} step={0.5} onChange={(e) => onUpdateRig({ impedanceOhm: Number(e.target.value) || 18.5 })} />
             </div>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 3 }}>LUFS</div>
+              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 3 }}>LUFS</div>
               <select className="select" style={{ width: '100%' }} value={rig.referenceLufs} onChange={(e) => onUpdateRig({ referenceLufs: Number(e.target.value) })}>
                 <option value={-10}>−10 流行</option>
                 <option value={-14}>−14 流媒体</option>
@@ -289,19 +289,19 @@ export const HardwareView: React.FC<HardwareViewProps> = ({
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
             <div className="stat-tile-inset">
-              <span style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--text-secondary)' }}>电压</span>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>电压</span>
               <span className="mono" style={{ fontSize: 14, fontWeight: 700 }}>{spl.vrms.toFixed(3)} V</span>
             </div>
             <div className="stat-tile-inset">
-              <span style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--text-secondary)' }}>功率</span>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>功率</span>
               <span className="mono" style={{ fontSize: 14, fontWeight: 700 }}>{spl.powerMw.toFixed(2)} mW</span>
             </div>
             <div className="stat-tile-inset">
-              <span style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--text-secondary)' }}>峰值</span>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>峰值</span>
               <span className="mono" style={{ fontSize: 14, fontWeight: 700 }}>{spl.peakSpl.toFixed(1)} dB</span>
             </div>
             <div className="stat-tile-inset">
-              <span style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--text-secondary)' }}>均值</span>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>均值</span>
               <span className="mono" style={{ fontSize: 14, fontWeight: 700, color: spl.rmsSpl > 85 ? 'var(--signal)' : 'var(--ok)' }}>{spl.rmsSpl.toFixed(1)} dB</span>
             </div>
           </div>
@@ -347,9 +347,9 @@ export const HardwareView: React.FC<HardwareViewProps> = ({
             <div key={f.id} className="stat-tile-inset" style={{ gap: 6 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
                 <span style={{ fontSize: 12.5, fontWeight: 700 }}>{f.cn}</span>
-                <span className="tag" style={{ fontSize: 10 }}>{f.phase}</span>
+                <span className="tag" style={{ fontSize: 12 }}>{f.phase}</span>
               </div>
-              <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>{f.character}</div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5 }}>{f.character}</div>
             </div>
           ))}
         </div>

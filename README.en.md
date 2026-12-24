@@ -1,8 +1,9 @@
-# Meteor Studio
-
-Parametric EQ workbench, loudness-matched A/B & ABX blind-test studio, ear-canal resonance sweep generator, and verified Equalizer APO bridge built specifically for the **Moondrop Meteor** (1DD + 2BA + 4 micro-planar) and **Moonriver 2:TI** (dual CS43198), powered by Electron and Web Audio `AudioWorklet`.
-
-[简体中文](./README.md) · [Launch Web Audio Studio](https://nunupull.github.io/meteor-studio/) · [GitHub Releases](https://github.com/nunupull/meteor-studio/releases)
+<div align="center">
+  <img src="public/icon.svg" width="72" height="72" alt="">
+  <h1>Meteor Studio</h1>
+  <p>Parametric EQ workbench, loudness-matched A/B &amp; ABX blind-test studio, ear-canal resonance sweep generator, and verified Equalizer APO bridge built specifically for the <strong>Moondrop Meteor</strong> (1DD + 2BA + 4 micro-planar) and <strong>Moonriver 2:TI</strong> (dual CS43198), powered by Electron and Web Audio <code>AudioWorklet</code>.</p>
+  <p><a href="./README.md">简体中文</a> · <a href="https://nunupull.github.io/meteor-studio/">Launch Web Audio Studio</a> · <a href="https://github.com/nunupull/meteor-studio/releases">GitHub Releases</a></p>
+</div>
 
 Meteor Studio is an open-source (MIT) audio engineering utility built with TypeScript, React, Electron, and a 32-stage double-precision Direct Form II Transposed (`DF2T`) Web Audio `AudioWorklet`. You can launch the full Web Audio EQ and loudness-matched blind-test workbench directly in your browser at [nunupull.github.io/meteor-studio](https://nunupull.github.io/meteor-studio/) with 5 bundled Creative Commons / public-domain reference tracks—no installation required.
 

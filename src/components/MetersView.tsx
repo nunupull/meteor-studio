@@ -66,11 +66,11 @@ export const MetersView: React.FC<MetersViewProps> = ({
         <div className="stat-tile">
           <div className="rack-label">
             <span>声压</span>
-            {safeHours !== null && <span className="mono" style={{ color: 'var(--signal)', fontSize: 10.5 }}>≤ {safeHours.toFixed(1)}h</span>}
+            {safeHours !== null && <span className="mono" style={{ color: 'var(--signal)', fontSize: 12 }}>≤ {safeHours.toFixed(1)}h</span>}
           </div>
           <span className="mono" style={{ fontSize: 19, fontWeight: 700, whiteSpace: 'nowrap', color: !hasSignal ? 'var(--text-primary)' : liveSpl > 85 ? 'var(--danger)' : liveSpl > 78 ? 'var(--warn)' : 'var(--ok)' }}>
             {hasSignal ? liveSpl.toFixed(1) : '--.-'}
-            <small style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--text-secondary)', marginLeft: 3 }}>dB SPL</small>
+            <small style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', marginLeft: 3 }}>dB SPL</small>
           </span>
         </div>
 
@@ -78,14 +78,14 @@ export const MetersView: React.FC<MetersViewProps> = ({
           <span className="rack-label">瞬时响度</span>
           <span className="mono" style={{ fontSize: 19, fontWeight: 700, whiteSpace: 'nowrap' }}>
             {hasSignal ? frame.momentaryLufs.toFixed(1) : '-∞'}
-            <small style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--text-secondary)', marginLeft: 3 }}>LUFS</small>
+            <small style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', marginLeft: 3 }}>LUFS</small>
           </span>
         </div>
 
         <div className="stat-tile">
           <div className="rack-label">
             <span>峰值</span>
-            <span className="mono" style={{ fontSize: 10.5, color: 'var(--text-secondary)' }}>dBFS</span>
+            <span className="mono" style={{ fontSize: 12, color: 'var(--text-secondary)' }}>dBFS</span>
           </div>
           <span className="mono" style={{ fontSize: 20, fontWeight: 700, color: maxPeakDb > -1.2 ? 'var(--signal)' : 'var(--optic)' }}>
             {frame.peakDbL > -85 ? frame.peakDbL.toFixed(1) : '-∞'} / {frame.peakDbR > -85 ? frame.peakDbR.toFixed(1) : '-∞'}
@@ -96,7 +96,7 @@ export const MetersView: React.FC<MetersViewProps> = ({
           <span className="rack-label">动态波峰</span>
           <span className="mono" style={{ fontSize: 19, fontWeight: 700, whiteSpace: 'nowrap' }}>
             {hasSignal ? crestDb.toFixed(1) : '--.-'}
-            <small style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--text-secondary)', marginLeft: 3 }}>dB</small>
+            <small style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', marginLeft: 3 }}>dB</small>
           </span>
         </div>
 

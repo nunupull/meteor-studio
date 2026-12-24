@@ -14,7 +14,7 @@ export const MiniRackMeter: React.FC = () => {
       if (c) {
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         const w = c.clientWidth || 240;
-        const h = c.clientHeight || 56;
+        const h = c.clientHeight || 60;
         if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
           c.width = Math.round(w * dpr);
           c.height = Math.round(h * dpr);
@@ -43,11 +43,11 @@ export const MiniRackMeter: React.FC = () => {
           ctx.clearRect(0, 0, w, h);
 
           const toNorm = (db: number) => clamp((db + 60) / 60, 0, 1);
-          const barX = 16;
-          const barW = w - 20;
+          const barX = 18;
+          const barW = w - 22;
 
           const drawBar = (y: number, label: string, rms: number, pk: number) => {
-            ctx.font = '700 9.5px "JetBrains Mono", monospace';
+            ctx.font = '700 12px "JetBrains Mono", monospace';
             ctx.fillStyle = '#39404d';
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
@@ -83,7 +83,7 @@ export const MiniRackMeter: React.FC = () => {
           drawBar(2, 'L', s.rmsL, s.pkL);
           drawBar(16, 'R', s.rmsR, s.pkR);
 
-          ctx.font = '500 8.5px "JetBrains Mono", monospace';
+          ctx.font = '500 12px "JetBrains Mono", monospace';
           ctx.fillStyle = '#5d6675';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'top';
@@ -91,7 +91,7 @@ export const MiniRackMeter: React.FC = () => {
             ctx.fillText(String(db), barX + toNorm(db) * barW, 29);
           });
 
-          const cy = 46;
+          const cy = 48;
           ctx.fillStyle = '#dfe2e8';
           ctx.fillRect(barX, cy, barW, 6);
           ctx.fillStyle = 'rgba(17,20,26,0.28)';
@@ -102,15 +102,15 @@ export const MiniRackMeter: React.FC = () => {
           ctx.roundRect(cx - 5, cy, 10, 6, 3);
           ctx.fill();
 
-          ctx.font = '700 9px "JetBrains Mono", monospace';
+          ctx.font = '700 12px "JetBrains Mono", monospace';
           ctx.fillStyle = '#39404d';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
-          ctx.fillText('φ', 2, cy + 3);
+          ctx.fillText('φ', 1, cy + 3);
 
           if (s.clipHold > 0) {
             ctx.fillStyle = '#cf4223';
-            ctx.fillText('CLIP', w - 28, 33);
+            ctx.fillText('CLIP', w - 34, 35);
           }
 
           ctx.restore();
@@ -125,7 +125,7 @@ export const MiniRackMeter: React.FC = () => {
     return () => loop.dispose();
   }, []);
 
-  return <canvas ref={canvasRef} style={{ width: '100%', height: 56, display: 'block' }} />;
+  return <canvas ref={canvasRef} style={{ width: '100%', height: 60, display: 'block' }} />;
 };
 
 /* Nagra-inspired porcelain-ivory Swiss galvanometer VU dial */
@@ -200,7 +200,7 @@ export const AnalogVuMeter: React.FC<{ channel: 'L' | 'R' }> = ({ channel }) => 
 
           const marks = [-20, -10, -7, -5, -3, -2, -1, 0, 1, 2, 3];
           const labelMarks = w < 380 ? [-20, -10, -5, -3, 0, 3] : [-20, -10, -7, -5, -3, -1, 0, 1, 2, 3];
-          ctx.font = w < 380 ? '600 9.5px "JetBrains Mono", monospace' : '600 10.5px "JetBrains Mono", monospace';
+          ctx.font = '600 12px "JetBrains Mono", monospace';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           marks.forEach((v) => {
@@ -217,7 +217,7 @@ export const AnalogVuMeter: React.FC<{ channel: 'L' | 'R' }> = ({ channel }) => 
             ctx.stroke();
 
             if (labelMarks.includes(v)) {
-              const rl = radius - 20;
+              const rl = radius - 22;
               ctx.fillStyle = isRed ? '#cf4223' : '#14171c';
               ctx.fillText(v > 0 ? `+${v}` : String(v), pivotX + Math.cos(a) * rl, pivotY + Math.sin(a) * rl);
             }
@@ -317,12 +317,12 @@ export const RtaSpectrumCanvas: React.FC = () => {
           ctx.fillStyle = '#fafbfc';
           ctx.fillRect(0, 0, w, h);
 
-          const pad = { l: 34, r: 12, t: 12, b: 22 };
+          const pad = { l: 38, r: 14, t: 12, b: 24 };
           const pw = w - pad.l - pad.r;
           const ph = h - pad.t - pad.b;
 
           ctx.strokeStyle = 'rgba(17,20,26,0.08)';
-          ctx.font = '500 9.5px "JetBrains Mono", monospace';
+          ctx.font = '500 12px "JetBrains Mono", monospace';
           ctx.fillStyle = '#5d6675';
           ctx.textAlign = 'right';
           ctx.textBaseline = 'middle';
@@ -374,7 +374,7 @@ export const RtaSpectrumCanvas: React.FC = () => {
           ctx.fillStyle = '#5d6675';
           [20, 50, 100, 250, 500, 1000, 2000, 4000, 10000, 20000].forEach((f) => {
             const x = pad.l + (Math.log10(f / 20) / 3) * pw;
-            ctx.fillText(f >= 1000 ? `${f / 1000}k` : String(f), x, h - 16);
+            ctx.fillText(f >= 1000 ? `${f / 1000}k` : String(f), x, h - 18);
           });
 
           ctx.strokeStyle = 'rgba(17,20,26,0.14)';
@@ -439,7 +439,7 @@ export const VectorscopeCanvas: React.FC = () => {
           ctx.lineTo(cx - r * 0.707, cy + r * 0.707);
           ctx.stroke();
 
-          ctx.font = '700 9.5px "JetBrains Mono", monospace';
+          ctx.font = '700 12px "JetBrains Mono", monospace';
           ctx.fillStyle = '#39404d';
           ctx.textAlign = 'center';
           ctx.fillText('M', cx, cy - r - 7);

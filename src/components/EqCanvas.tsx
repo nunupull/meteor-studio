@@ -29,7 +29,7 @@ interface EqCanvasProps {
   onAddBand: (freq: number, gain: number) => void;
 }
 
-const PAD = { left: 42, right: 16, top: 24, bottom: 26 };
+const PAD = { left: 46, right: 18, top: 26, bottom: 28 };
 const MIN_F = 20;
 const MAX_F = 20000;
 const LOG_MIN = Math.log10(MIN_F);
@@ -161,7 +161,7 @@ export const EqCanvas: React.FC<EqCanvasProps> = ({
         { f0: 250, f1: 4000, label: '2× 动铁', fill: 'rgba(255,255,255,0)' },
         { f0: 4000, f1: 20000, label: '4× 平板', fill: 'rgba(28,88,208,0.022)' }
       ];
-      ctx.font = '600 10px "Inter", "Microsoft YaHei UI", sans-serif';
+      ctx.font = '600 12px "Inter", "Microsoft YaHei UI", sans-serif';
       ctx.textAlign = 'center';
       zones.forEach((z) => {
         const x0 = freqToX(z.f0, w);
@@ -169,7 +169,7 @@ export const EqCanvas: React.FC<EqCanvasProps> = ({
         ctx.fillStyle = z.fill;
         ctx.fillRect(x0, PAD.top, x1 - x0, plotH);
         ctx.fillStyle = '#4b5563';
-        ctx.fillText(z.label, (x0 + x1) / 2, 15);
+        ctx.fillText(z.label, (x0 + x1) / 2, 16);
       });
 
       // Vertical frequency grid
@@ -186,7 +186,7 @@ export const EqCanvas: React.FC<EqCanvasProps> = ({
 
       // Horizontal dB grid
       const stepDb = p.graphMode === 'fr' ? 4 : 3;
-      ctx.font = '500 10px "JetBrains Mono", monospace';
+      ctx.font = '500 12px "JetBrains Mono", monospace';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       for (let db = Math.ceil(minDb / stepDb) * stepDb; db <= maxDb; db += stepDb) {
@@ -335,7 +335,7 @@ export const EqCanvas: React.FC<EqCanvasProps> = ({
         const y = dbToY(yVal, h, minDb, maxDb);
         const isSel = b.id === p.selectedBandId;
         const isHov = b.id === p.hoverId;
-        const r = isSel || isHov ? 8.8 : 6.8;
+        const r = isSel || isHov ? 9.8 : 8.2;
 
         if (isSel || isHov) {
           ctx.beginPath();
@@ -352,7 +352,7 @@ export const EqCanvas: React.FC<EqCanvasProps> = ({
         ctx.strokeStyle = !b.enabled ? '#9ca3af' : isSel ? '#cf4223' : p.graphMode === 'fr' ? '#14171c' : '#1c58d0';
         ctx.stroke();
 
-        ctx.font = '700 9px "JetBrains Mono", monospace';
+        ctx.font = '700 12px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = !b.enabled ? '#6b7280' : isSel ? '#ffffff' : '#14171c';
@@ -365,22 +365,22 @@ export const EqCanvas: React.FC<EqCanvasProps> = ({
         const yVal = p.graphMode === 'fr' ? sampleCurveAt(postFr, activeBand.freq, p.freqs) : activeBand.gain;
         const y = dbToY(yVal, h, minDb, maxDb);
         const txt = `${activeBand.type} · ${Math.round(activeBand.freq)} Hz · ${activeBand.gain >= 0 ? '+' : ''}${activeBand.gain.toFixed(1)} dB · Q ${activeBand.q.toFixed(2)}`;
-        ctx.font = '600 10.5px "JetBrains Mono", monospace';
-        const tw = ctx.measureText(txt).width + 16;
+        ctx.font = '600 12px "JetBrains Mono", monospace';
+        const tw = ctx.measureText(txt).width + 18;
         const bx = clamp(x - tw / 2, PAD.left + 4, w - PAD.right - tw - 4);
-        const by = y < PAD.top + 34 ? y + 14 : y - 34;
+        const by = y < PAD.top + 36 ? y + 14 : y - 36;
         ctx.fillStyle = '#171a20';
         ctx.beginPath();
-        ctx.roundRect(bx, by, tw, 22, 6);
+        ctx.roundRect(bx, by, tw, 24, 6);
         ctx.fill();
         ctx.fillStyle = '#f8f9fa';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(txt, bx + tw / 2, by + 11.5);
+        ctx.fillText(txt, bx + tw / 2, by + 12.5);
       }
 
       if (p.bypassed) {
-        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.font = '700 12px "JetBrains Mono", monospace';
         ctx.textAlign = 'right';
         ctx.fillStyle = '#bf2c2c';
         ctx.fillText('BYPASS', w - PAD.right - 8, PAD.top + 14);
@@ -548,7 +548,7 @@ export const EqCanvas: React.FC<EqCanvasProps> = ({
             </span>
           )}
         </div>
-        <span className="mono" style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--text-secondary)', whiteSpace: 'nowrap', flexShrink: 0 }}>IEC 60318-4</span>
+        <span className="mono" style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', whiteSpace: 'nowrap', flexShrink: 0 }}>IEC 60318-4</span>
       </div>
     </div>
   );
