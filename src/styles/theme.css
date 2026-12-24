@@ -1,3 +1,19 @@
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../assets/fonts/ibm-plex-sans-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../assets/fonts/jetbrains-mono-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* Satin Grade-5 Titanium & Swiss Optical Instrument Palette */
   --bg-chassis: #e3e5e9;
@@ -32,8 +48,8 @@
   --danger: #bf2c2c;
   --danger-soft: rgba(191, 44, 44, 0.10);
 
-  --font-sans: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
-  --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'Cascadia Code', 'Consolas', monospace;
+  --font-sans: 'IBM Plex Sans', 'Noto Sans SC', 'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'Cascadia Code', 'Consolas', 'Noto Sans SC', 'Microsoft YaHei UI', 'PingFang SC', monospace;
 
   --radius-sm: 6px;
   --radius-md: 10px;
