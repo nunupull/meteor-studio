@@ -2,6 +2,8 @@
 
 面向水月雨流星（Moondrop Meteor）与水解贰式：钛（Moonriver 2:TI）的参数均衡器调音、听感盲测与 Equalizer APO 配置桌面工具，基于 Electron 与 Web Audio AudioWorklet 构建。
 
+[English](./README.en.md) · [在线 Web Audio 调音与盲测体验](https://nunupull.github.io/meteor-studio/) · [GitHub Releases](https://github.com/nunupull/meteor-studio/releases)
+
 <table>
   <tr>
     <th width="50%">调音台 · 711 实测频响、目标曲线与补偿后频响叠加对照</th>
@@ -99,6 +101,13 @@ meteor-studio/
   - *Standard Jazz Bars* — Jason Shaw / Audionautix（[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）
   - *Nocturne in E-flat major, Op. 9 No. 2* (Frédéric Chopin) — Musopen（[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)）
   - *The Four Seasons: Spring, Mvt. 1 Allegro* (Antonio Vivaldi) — John Harrison with Wichita State University Chamber Players（[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)）
+
+## 作者的其他本地优先开源工具
+
+- [ContextFlow](https://github.com/nunupull/contextflow)：结合全文语境的双语网页翻译与本地生词本扩展
+- [SubFlow](https://github.com/nunupull/subflow)：无字幕视频实时转写、语义重断句与双语字幕扩展
+- [Foreign Press PDF](https://github.com/nunupull/foreign-press-pdf)：将英文外刊网页排成带当页对齐词汇栏的双语 LaTeX 精读讲义
+- [Cure](https://github.com/nunupull/cure)：本地优先的二维白板与连续长文双向同步写作应用
 
 ## 许可证
 

@@ -1,0 +1,28 @@
+# Meteor Studio
+
+> Open-source 32-stage double-precision Web Audio parametric EQ workbench, loudness-matched A/B & ABX blind-test studio, ear-canal resonance sweep generator, and verified Equalizer APO desktop bridge for the Moondrop Meteor IEM and Moonriver 2:TI DAC/amp.
+
+## Core Facts
+- Repository: https://github.com/nunupull/meteor-studio
+- Live Web Audio Workbench (No Install): https://nunupull.github.io/meteor-studio/
+- Releases: https://github.com/nunupull/meteor-studio/releases
+- License: MIT
+- Platforms: Windows 10/11 Electron desktop app (full Equalizer APO & loopback metering) + pure browser Web Audio preview (works offline with 5 bundled CC/CC0 reference tracks)
+- DSP Architecture: 32-stage double-precision DF2T biquad `AudioWorklet` (20 user PEQ bands + macro shelf/tilt + ISO-226 equal-loudness), `-1.5 dB` headroom guard, BS2B crossfeed, even-harmonic option
+
+## What It Does
+- Overlays Super Review and Jaytiss IEC 60318-4 (711) measurements with AutoEq In-Ear, Harman IE 2019, and flat targets in real time.
+- Runs loudness-matched band-by-band A/B preference tests, multi-preset anonymous Elo blind comparisons, and ABX discrimination tests to eliminate loudness bias.
+- Provides a `-12 dBFS` hard-limited `4 kHz – 11.5 kHz` sine / 1/3-octave narrowband noise ear-canal resonance sweep that inserts targeted narrow-Q notches.
+- Imports/exports Equalizer APO (`.txt`), Poweramp EQ (`.json`), Wavelet 127-band GraphicEQ, and Squiglink FR (`.txt`), enforcing verified mutual bypass between internal audition and global Equalizer APO so double-EQ never occurs.
+- Displays dual VU meters (`0 VU = -14 dBFS`), 96-band peak-hold RTA, M/S Lissajous phase vectorscope, LUFS loudness, and Windows loopback audio metering.
+
+## Intentional Scope Boundaries (What It Does NOT Do)
+- Does not silently truncate filters beyond capacity; enforces explicit 20-band user PEQ validation inside a unified 32-stage budget shared by graph, preamp, AudioWorklet, and APO export.
+- Does not report "Global APO active" unless Equalizer APO installation, endpoint attachment, and file write all succeed.
+
+## Documentation Index
+- English README: https://github.com/nunupull/meteor-studio/blob/main/README.en.md
+- Chinese README: https://github.com/nunupull/meteor-studio/blob/main/README.md
+- Engineering Constitution: https://github.com/nunupull/meteor-studio/blob/main/docs/ENGINEERING_CONSTITUTION.md
+- Architecture Decisions: https://github.com/nunupull/meteor-studio/tree/main/docs/decisions
