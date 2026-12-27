@@ -2,7 +2,7 @@
   <img src="public/icon.svg" width="72" height="72" alt="">
   <h1>Meteor Studio</h1>
   <p>Parametric EQ workbench, loudness-matched A/B &amp; ABX blind-test studio, ear-canal resonance sweep generator, and verified Equalizer APO bridge built specifically for the <strong>Moondrop Meteor</strong> (1DD + 2BA + 4 micro-planar) and <strong>Moonriver 2:TI</strong> (dual CS43198), powered by Electron and Web Audio <code>AudioWorklet</code>.</p>
-  <p><a href="./README.md">简体中文</a> · <a href="https://nunupull.github.io/meteor-studio/">Launch Web Audio Studio</a> · <a href="https://github.com/nunupull/meteor-studio/releases">GitHub Releases</a></p>
+  <p><a href="./README.md">简体中文</a> · <a href="https://nunupull.github.io/meteor-studio/">Launch Web Audio Studio</a> · <a href="https://github.com/nunupull/meteor-studio/releases">GitHub Releases</a> · <a href="./llms.txt">llms.txt</a></p>
 </div>
 
 Meteor Studio is an open-source (MIT) audio engineering utility built with TypeScript, React, Electron, and a 32-stage double-precision Direct Form II Transposed (`DF2T`) Web Audio `AudioWorklet`. You can launch the full Web Audio EQ and loudness-matched blind-test workbench directly in your browser at [nunupull.github.io/meteor-studio](https://nunupull.github.io/meteor-studio/) with 5 bundled Creative Commons / public-domain reference tracks—no installation required.
@@ -86,6 +86,16 @@ npm run verify:release
 
 - **Frequency response & target data:** Adapted from [jaakkopasanen/AutoEq](https://github.com/jaakkopasanen/AutoEq) (Super Review and Jaytiss IEC 60318-4 measurements for Moondrop Meteor).
 - **Bundled reference tracks (`public/tracks/`):** Wikimedia Commons Creative Commons / public-domain recordings (*Soft Drink* by Nctrnm CC BY 4.0; *Like Music (Renaissance)* by Snowflake CC BY-SA 3.0; *Standard Jazz Bars* by Jason Shaw CC BY 3.0; Chopin *Nocturne Op. 9 No. 2* Musopen CC0 1.0; Vivaldi *Spring Mvt. 1* by John Harrison CC BY-SA 4.0).
+
+## Related Local-First Open-Source Tools
+
+Indexed alongside all sibling local-first MIT tools at [nunupull.github.io](https://nunupull.github.io/):
+
+- [ContextFlow](https://github.com/nunupull/contextflow) — Document-aware bilingual web translation, formula preservation & local wordbook
+- [SubFlow](https://github.com/nunupull/subflow) — Live tab ASR, semantic sentence merging & local media bilingual subtitles
+- [Foreign Press PDF](https://github.com/nunupull/foreign-press-pdf) — Printable two-pass LaTeX bilingual reading handouts with page-aligned vocabulary
+- [OrthoScan](https://github.com/nunupull/ortho-scan) — Zero-dependency physical-optics 3D desk crop, ARAP flatten, deshadow & spectral unmix to `~34 KB` searchable MRC PDF
+- [Cure](https://github.com/nunupull/cure) — Local-first spatial whiteboard & continuous manuscript writer on `node:sqlite` & Yjs
 
 ## License
 

@@ -2,7 +2,7 @@
   <img src="public/icon.svg" width="72" height="72" alt="">
   <h1>Meteor Studio</h1>
   <p>面向水月雨流星（Moondrop Meteor）与水解贰式：钛（Moonriver 2:TI）的参数均衡器调音、听感盲测与 Equalizer APO 配置桌面工具，基于 Electron 与 Web Audio AudioWorklet 构建。</p>
-  <p><a href="./README.en.md">English</a> · <a href="https://nunupull.github.io/meteor-studio/">在线 Web Audio 调音与盲测体验</a> · <a href="https://github.com/nunupull/meteor-studio/releases">GitHub Releases</a></p>
+  <p><a href="./README.en.md">English</a> · <a href="https://nunupull.github.io/meteor-studio/">在线 Web Audio 调音与盲测体验</a> · <a href="https://github.com/nunupull/meteor-studio/releases">GitHub Releases</a> · <a href="./llms.txt">llms.txt</a></p>
 </div>
 
 <table>
@@ -105,9 +105,12 @@ meteor-studio/
 
 ## 作者的其他本地优先开源工具
 
+完整作品集总索引见 [nunupull.github.io](https://nunupull.github.io/)：
+
 - [ContextFlow](https://github.com/nunupull/contextflow)：结合全文语境的双语网页翻译与本地生词本扩展
 - [SubFlow](https://github.com/nunupull/subflow)：无字幕视频实时转写、语义重断句与双语字幕扩展
 - [Foreign Press PDF](https://github.com/nunupull/foreign-press-pdf)：将英文外刊网页排成带当页对齐词汇栏的双语 LaTeX 精读讲义
+- [OrthoScan](https://github.com/nunupull/ortho-scan)：零依赖物理光学三维透视寻边、曲面展平、泊松消影与光谱分墨离线文档扫描工具
 - [Cure](https://github.com/nunupull/cure)：本地优先的二维白板与连续长文双向同步写作应用
 
 ## 许可证

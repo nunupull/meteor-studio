@@ -3,19 +3,121 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="32-stage double-precision Web Audio parametric EQ, loudness-matched A/B & ABX blind test, ear-canal sweep, and verified Equalizer APO studio for Moondrop Meteor." />
+    <meta name="description" content="32-stage double-precision Web Audio parametric EQ, loudness-matched A/B &amp; ABX blind test, ear-canal sweep, and verified Equalizer APO studio for Moondrop Meteor." />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Meteor Studio — Parametric EQ & Loudness-Matched Blind Test Workbench" />
-    <meta property="og:description" content="Interactive 32-stage Web Audio PEQ with 711 measurements, loudness-matched A/B & ABX blind tests, ear-canal resonance sweep, and Equalizer APO bridge." />
+    <meta property="og:title" content="Meteor Studio — Parametric EQ &amp; Loudness-Matched Blind Test Workbench" />
+    <meta property="og:description" content="Interactive 32-stage Web Audio PEQ with 711 measurements, loudness-matched A/B &amp; ABX blind tests, ear-canal resonance sweep, and Equalizer APO bridge." />
     <meta property="og:image" content="https://nunupull.github.io/meteor-studio/social-preview.png" />
     <meta property="og:url" content="https://nunupull.github.io/meteor-studio/" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://nunupull.github.io/meteor-studio/social-preview.png" />
+    <link rel="canonical" href="https://nunupull.github.io/meteor-studio/" />
+    <link rel="alternate" type="text/plain" title="LLM Summary (llms.txt)" href="https://nunupull.github.io/meteor-studio/llms.txt" />
+    <link rel="alternate" type="text/plain" title="LLM Full Reference (llms-full.txt)" href="https://nunupull.github.io/meteor-studio/llms-full.txt" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <title>Meteor Studio — 精密声学调音与盲测台</title>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "Meteor Studio",
+          "alternateName": "Meteor Studio 水月雨流星参数均衡器与响度对齐盲测台",
+          "applicationCategory": "MultimediaApplication",
+          "operatingSystem": "Windows 10/11 (Electron + Equalizer APO), Web Audio Browser Studio",
+          "softwareVersion": "1.0.1",
+          "url": "https://nunupull.github.io/meteor-studio/",
+          "downloadUrl": "https://github.com/nunupull/meteor-studio/releases",
+          "installUrl": "https://github.com/nunupull/meteor-studio/releases",
+          "codeRepository": "https://github.com/nunupull/meteor-studio",
+          "license": "https://opensource.org/licenses/MIT",
+          "isAccessibleForFree": true,
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "screenshot": "https://nunupull.github.io/meteor-studio/social-preview.png",
+          "description": "Open-source 32-stage double-precision DF2T Web Audio parametric EQ workbench, loudness-matched A/B, Elo & ABX blind-test studio, ear-canal resonance sweep generator, and verified Equalizer APO desktop bridge for Moondrop Meteor and Moonriver 2:TI.",
+          "featureList": [
+            "Unified 32-stage double-precision DF2T AudioWorklet pipeline (20 user PEQ bands + macro shelf/tilt + ISO-226 equal-loudness)",
+            "Super Review and Jaytiss IEC 60318-4 (711) frequency response overlays with AutoEq and Harman IE 2019 targets",
+            "Automatic loudness-matched band-by-band A/B preference test, anonymous Elo tournament, and ABX blind test",
+            "Hard-capped -12 dBFS 4 kHz to 11.5 kHz ear-canal standing-wave sweep with narrow-Q notch insertion",
+            "Verified mutually exclusive Equalizer APO global bridge preventing double-EQ clipping",
+            "Import/export for Equalizer APO .txt, Poweramp .json, Wavelet 127-band GraphicEQ, and Squiglink FR"
+          ],
+          "author": {
+            "@type": "Person",
+            "name": "nunupull",
+            "url": "https://github.com/nunupull"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Why does Meteor Studio sound identical between internal preview and Equalizer APO export?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Meteor Studio routes the FR plot, automatic -1.5 dB headroom preamp, 32-stage double-precision AudioWorklet, and Equalizer APO .txt export through one shared effective filter builder with explicit 20-band user PEQ validation and zero silent truncation."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does Meteor Studio eliminate volume bias during EQ blind testing?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Its band-by-band A/B preference test, multi-preset anonymous Elo tournament, and ABX discrimination test automatically attenuate the louder branch before switching so listeners evaluate tonal balance at matched loudness."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does Meteor Studio prevent applying double EQ with Equalizer APO?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Global APO mode verifies Equalizer APO installation, Windows endpoint attachment, and successful config write before bypassing internal Web Audio DSP, rolling back cleanly if any check fails."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "不安装桌面版可以在浏览器里直接体验 Meteor Studio 吗？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "可以。直接打开 https://nunupull.github.io/meteor-studio/ 即可使用完整的 32 段双精度 Web Audio 调音画布、5 首内置 CC/CC0 参考试听曲、响度对齐盲测与耳道驻波扫频功能；写入系统全局 Equalizer APO 时使用 Windows 桌面版。"
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width: 820px; margin: 32px auto; padding: 0 24px; font-family: 'Segoe UI', 'Noto Sans SC', 'Microsoft YaHei UI', sans-serif; font-size: 15px; line-height: 1.65; color: #181715;">
+        <h1>Meteor Studio — Parametric EQ, Loudness-Matched Blind Test &amp; Equalizer APO Workbench</h1>
+        <p>Open-source (MIT) 32-stage double-precision DF2T Web Audio parametric EQ studio, loudness-matched A/B, Elo &amp; ABX blind-test workbench, -12 dBFS hard-limited 4 kHz–11.5 kHz ear-canal resonance sweep generator, and verified Equalizer APO desktop bridge tailored for the Moondrop Meteor IEM and Moonriver 2:TI DAC/amp.</p>
+        <p>面向水月雨流星（Moondrop Meteor）与水解贰式：钛（Moonriver 2:TI）的开源 32 段双精度参数均衡器调音、自动响度对齐盲测、耳道驻波扫频与防双重叠加 Equalizer APO 全局配置工作台。</p>
+        <h2>Core Engineering Specs</h2>
+        <ul>
+          <li>Unified 32-stage double-precision DF2T AudioWorklet budget (up to 20 user PEQ bands + macro shelf/tilt + ISO-226 equal-loudness, -1.5 dB headroom guard) shared identically across FR graph, preview, and Equalizer APO export.</li>
+          <li>Built-in Super Review and Jaytiss IEC 60318-4 (711) measurements, AutoEq and Harman IE 2019 targets, plus 5 bundled CC/CC0 reference tracks for immediate browser audition.</li>
+          <li>Verified mutually exclusive Equalizer APO global bridge plus import/export for APO (.txt), Poweramp (.json), Wavelet 127-band GraphicEQ, and Squiglink FR.</li>
+        </ul>
+        <p>Enable JavaScript to run the interactive Web Audio studio, or inspect the documentation directly:</p>
+        <p>
+          <a href="https://github.com/nunupull/meteor-studio">GitHub Repository</a> ·
+          <a href="https://github.com/nunupull/meteor-studio/releases">Releases</a> ·
+          <a href="./llms.txt">llms.txt</a> ·
+          <a href="./llms-full.txt">llms-full.txt</a> ·
+          <a href="https://nunupull.github.io/">All Local-First Tools</a>
+        </p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

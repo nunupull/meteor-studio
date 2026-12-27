@@ -9,6 +9,7 @@ on:
       - 'public/**'
       - 'docs/images/**'
       - 'llms.txt'
+      - 'llms-full.txt'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -46,6 +47,7 @@ jobs:
       - name: Attach llms.txt and Open Graph preview
         run: |
           cp llms.txt dist/llms.txt
+          cp llms-full.txt dist/llms-full.txt
           cp docs/images/social-preview.png dist/social-preview.png
 
       - name: Configure Pages

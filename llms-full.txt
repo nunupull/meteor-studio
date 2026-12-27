@@ -1,0 +1,78 @@
+# Meteor Studio — Full Technical Context (`llms-full.txt`)
+
+> Open-source (MIT) 32-stage double-precision Web Audio parametric EQ workbench, loudness-matched A/B, Elo & ABX blind-test studio, ear-canal resonance sweep generator, and verified Equalizer APO desktop bridge (`v1.0.1`) built for the Moondrop Meteor IEM (1DD + 2BA + 4 micro-planar) and Moonriver 2:TI DAC/amp (dual CS43198).
+
+## Canonical Endpoints
+- Zero-Install Live Web Audio Studio: https://nunupull.github.io/meteor-studio/
+- Concise Index (`llms.txt`): https://nunupull.github.io/meteor-studio/llms.txt
+- GitHub Repository: https://github.com/nunupull/meteor-studio
+- Prebuilt Releases: https://github.com/nunupull/meteor-studio/releases
+- Ecosystem Root Hub: https://nunupull.github.io/
+
+---
+
+## 1. Structural Problem & Comparison
+
+Tuning high-sensitivity multi-driver IEMs on Windows usually breaks across disconnected tools:
+1. System-wide Equalizer APO + Peace lacks overlaid 711 frequency response curves and loudness-matched blind tests, so 1–2 dB loudness differences trick listeners into picking louder presets.
+2. Web graph databases (Squiglink-style tools) cannot run local lossless blind comparisons or locate a listener's personal >6 kHz ear-canal standing-wave peak (which differs from standard 711 coupler peaks).
+3. Switching between internal audition software and system-wide Equalizer APO frequently stacks double EQ and introduces digital clipping.
+
+| Dimension | Equalizer APO + Peace | Web Graph Databases | Media Player Built-in EQs | Meteor Studio (`v1.0.1`) |
+| --- | --- | --- | --- | --- |
+| 711 FR & target overlay | None built in | Graphs & export only | Fixed graphic sliders, no FR curves | Built-in Super Review & Jaytiss IEC 60318-4 (711) curves, 3-way crossover zones, AutoEq & Harman IE 2019 targets |
+| Loudness-matched blind testing | Manual switching vulnerable to volume bias | No local blind audition | No loudness matching | Automatic loudness-matched band-by-band A/B preference test, anonymous multi-preset Elo tournament & ABX test |
+| Personal ear-canal resonance | Requires separate tone generator | Coupler peak != human ear canal | Not supported | Hard-capped `-12 dBFS` `4 kHz – 11.5 kHz` sine / 1/3-octave narrowband noise sweep with 1-click narrow-Q notch insertion |
+| Global APO & double-EQ safety | Global only | Manual `.txt` overwrite | Player-local only | Verified 1-click Equalizer APO read/write with strict mutual bypass between internal DSP and global APO |
+| Metering & diagnostics | No live audio meters | No local playback metering | Limited to pro DAWs | Dual VU (`0 VU = -14 dBFS`), 96-band peak-hold RTA, M/S Lissajous phase scope, real-time LUFS, Windows loopback & CS43198 filter reference |
+
+---
+
+## 2. DSP Pipeline & Architecture Decisions
+
+- **Unified 32-Stage Double-Precision Engine (`ADR 0001 — Unified DSP Stage Budget`)**:
+  - Problem: Earlier builds truncated `buildEffectiveBands` via `.slice(0, 20)` when sending parameters to the `AudioWorklet` (`MAX_STAGES = 20`), silently dropping ISO-226 `9.5 kHz` equal-loudness filters when users combined 16+ PEQ bands with macro shelves and tilt—causing internal audition to diverge from plotted curves and exported APO files.
+  - Decision: Raised `AudioWorklet` double-precision Direct Form II Transposed (`DF2T`) capacity to `MAX_WORKLET_STAGES = 32` while enforcing an explicit `MAX_USER_PEQ_BANDS = 20` cap across the editor, sweep notch insertion, and `.txt`/`.json` import. Removed `.slice(0, 20)` so FR curve plot, automatic `-1.5 dB` headroom preamp, `AudioWorklet` audition, and Equalizer APO export always execute identical biquad coefficients.
+- **Verified Mutual-Bypass APO Routing (`ADR 0002 — Verified APO Route Switching`)**:
+  - Problem: Blindly bypassing internal DSP when writing Equalizer APO config leaves users with un-EQ'd audio if APO is uninstalled, unattached to the active audio endpoint, or config write fails—or stacks double EQ if the bypass state drifts.
+  - Decision: Global APO switch verifies Equalizer APO installation, Windows audio endpoint attachment, and successful config write before bypassing internal Web Audio DSP; any failure keeps internal audition active and surfaces a clear diagnostic message.
+- **Additional Audio Processing & Metering (`src/dsp/`, `electron/`)**:
+  - BS2B crossfeed and optional even-harmonic warmth stage.
+  - Preset formats: Equalizer APO (`ParametricEQ.txt`), Poweramp EQ (`.json`), Wavelet 127-band GraphicEQ, Squiglink FR (`.txt`).
+  - Windows Electron main process (`electron/`): audio endpoint scan, Equalizer APO read/write, Windows loopback audio capture for metering external players, SMTC media controls, shared-mode sample-rate/bit-depth inspection, SPL calculator.
+  - 5 bundled Creative Commons / public-domain reference tracks (`public/tracks/`) enabling immediate zero-install offline browser testing.
+
+---
+
+## 3. Quick Start & Verification
+
+### Zero-Install Browser Mode
+Open https://nunupull.github.io/meteor-studio/ in Chrome or Edge (full 32-stage Web Audio PEQ, 5 bundled CC/CC0 reference tracks, loudness-matched blind tests, ear-canal sweep; system-wide APO writing requires the Windows Electron desktop app).
+
+### Windows Desktop Build & Verification (Node.js 18+)
+```powershell
+git clone https://github.com/nunupull/meteor-studio.git
+cd meteor-studio
+npm install
+npm run typecheck
+npm test
+npm run build
+npm run verify:release
+npm start
+```
+
+---
+
+## 4. Data & Track Attribution
+- Frequency response & target measurements adapted from `jaakkopasanen/AutoEq` (Super Review & Jaytiss IEC 60318-4 measurements for Moondrop Meteor).
+- Reference tracks from Wikimedia Commons under CC BY / CC BY-SA / CC0 licenses (*Soft Drink*, *Like Music (Renaissance)*, *Standard Jazz Bars*, Chopin *Nocturne Op. 9 No. 2*, Vivaldi *Spring Mvt. 1*).
+
+---
+
+## 5. Sibling Local-First Tools (nunupull.github.io)
+- Portfolio Hub: https://nunupull.github.io/ (Index: https://nunupull.github.io/llms.txt)
+- ContextFlow (Document-Aware Bilingual Web Reading & Local Wordbook): https://github.com/nunupull/contextflow
+- SubFlow (Web Video Live ASR & Bilingual Subtitles): https://github.com/nunupull/subflow
+- Foreign Press PDF (Two-Pass LaTeX Printable Bilingual Handouts): https://github.com/nunupull/foreign-press-pdf
+- OrthoScan (Offline Physical-Optics Document Scanner to ~34 KB MRC PDF): https://github.com/nunupull/ortho-scan
+- Cure (Local-First `node:sqlite` + Yjs Spatial Canvas & Manuscript Writer): https://github.com/nunupull/cure
